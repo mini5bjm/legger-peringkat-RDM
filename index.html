@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#024b30" />
+  <meta name="description" content="Rangking Legger RDM — Raport Digital Madrasah Hitung Peringkat Otomatis MIS Nurul Islam" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rangking Legger RDM" />
+  <title>Rangking Legger RDM — Raport Digital Madrasah</title>
+
+  <!-- Dynamic PWA Manifest & Apple Touch Icon -->
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS (xlsx) untuk baca & ekspor Excel RDM secara native di browser -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f6f4;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-700 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+  <!-- PWA Install Banner -->
+  <div id="pwa-install-banner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-40 bg-[#024b30] text-white p-4 rounded-2xl shadow-2xl border border-emerald-500/40 flex items-center justify-between gap-3 no-print">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0 shadow">
+        RDM
+      </div>
+      <div>
+        <p class="text-sm font-bold leading-tight">Instal Aplikasi Legger RDM</p>
+        <p class="text-xs text-emerald-200 mt-0.5">Akses cepat dari Layar Utama HP & Desktop</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btn-pwa-install" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold rounded-xl transition cursor-pointer">
+        Instal
+      </button>
+      <button type="button" id="btn-pwa-dismiss" class="p-1.5 text-emerald-200 hover:text-white rounded-lg cursor-pointer" aria-label="Tutup">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: DATA PEJABAT / TTD & KKM ==================== -->
+  <div id="pejabat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-[#024b30] text-white flex items-center justify-between">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider mb-1">Menu Admin</span>
+          <h3 class="text-base sm:text-lg font-extrabold">Data Pejabat / TTD &amp; Pengaturan Wali Kelas</h3>
+          <p class="text-xs text-emerald-200">Atur identitas Kepala Madrasah serta nama Wali Kelas beserta kelas yang diampu.</p>
+        </div>
+        <button type="button" onclick="closeModal('pejabat-modal')" class="p-2 rounded-xl text-emerald-200 hover:text-white hover:bg-white/10 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="form-settings" class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Madrasah / Sekolah</label>
+            <input type="text" id="set-nama-madrasah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Dikeluarkan (Kota)</label>
+            <input type="text" id="set-tempat-cetak" placeholder="Banjarmasin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap Madrasah</label>
+            <input type="text" id="set-alamat-madrasah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Semester</label>
+            <select id="set-semester" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran</label>
+            <input type="text" id="set-tahun-ajaran" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-rose-700 mb-1">Batas KKM Default</label>
+            <input type="number" id="set-kkm" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50/40 text-sm font-extrabold text-rose-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Cetak (Masehi)</label>
+            <input type="text" id="set-tgl-masehi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Madrasah</label>
+            <input type="text" id="set-kepala-nama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">NIP Kepala Madrasah</label>
+            <input type="text" id="set-kepala-nip" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">Daftar Wali Kelas &amp; Kelas yang Diampu</h4>
+              <p class="text-[11px] text-slate-500">Pilih kelas yang diampu lalu isi Nama dan NIP Wali Kelas.</p>
+            </div>
+            <button type="button" onclick="addWaliKelasRow()" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
+              <span>+ Tambah Wali Kelas</span>
+            </button>
+          </div>
+          <div id="settings-walikelas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal('pejabat-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+            Tutup
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#024b30] hover:bg-emerald-800 text-white text-xs font-bold shadow-md transition cursor-pointer">
+            Simpan Data Pejabat &amp; Wali Kelas
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: UPLOAD FILE BARU (6 KELAS) ==================== -->
+  <div id="upload-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-[#024b30] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">Upload File Legger RDM (Kelas I – VI)</h3>
+          <p class="text-xs text-emerald-200">Unggah file Excel legger (.xlsx) untuk seluruh 6 kelas sekaligus atau per kelas.</p>
+        </div>
+        <button type="button" onclick="closeModal('upload-modal')" class="p-2 rounded-xl text-emerald-200 hover:text-white hover:bg-white/10 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5">Status Kelengkapan 6 Kelas:</h4>
+          <div id="import-six-classes-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <input type="file" id="single-class-file-input" accept=".xlsx,.xls" class="hidden" onchange="handleSingleClassUpload(event)" />
+
+        <label for="excel-file-input" class="block border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-6 text-center transition cursor-pointer">
+          <input type="file" id="excel-file-input" accept=".xlsx,.xls" multiple class="hidden" onchange="handleExcelUpload(event)" />
+          <svg class="w-9 h-9 text-emerald-700 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <span class="block text-sm font-extrabold text-emerald-950">Pilih Banyak File Excel Sekaligus (Kelas I – VI)</span>
+          <span class="block text-xs text-slate-500 mt-1">Mendukung format ekspor RDM otomatis (10 mapel Fase A maupun 13 mapel Fase B/C)</span>
+        </label>
+
+        <div id="import-log-box" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Log Pemrosesan:</h4>
+          <ul id="import-log-list" class="text-xs space-y-1 text-slate-700"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: LOGIN ADMIN (ON-DEMAND) ==================== -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 relative">
+      <button type="button" onclick="closeModal('login-modal')" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="Tutup">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+
+      <div class="text-center mb-5">
+        <span id="mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 mb-2">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          Mode Preview
+        </span>
+        <h2 class="text-xl font-extrabold text-slate-900">Masuk Mode Admin</h2>
+        <p class="text-xs text-slate-500 mt-1">Autentikasi operator RDM untuk sinkronisasi ke Google Sheets.</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Username</label>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-emerald-600 text-sm font-medium outline-none" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-emerald-600 text-sm font-medium outline-none" />
+        </div>
+        <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-[#024b30] hover:bg-emerald-800 text-white font-bold text-sm shadow-lg transition cursor-pointer">
+          Masuk Admin
+        </button>
+      </form>
+
+      <div id="preview-credentials-box" class="mt-4 pt-3 border-t border-slate-200">
+        <button type="button" onclick="fillDemoLogin('admin', 'edudigital')" class="w-full p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 flex items-center justify-between transition cursor-pointer">
+          <span class="text-xs font-bold text-emerald-900">Isi Otomatis Akun Demo</span>
+          <span class="text-xs text-emerald-700 font-mono font-semibold">admin / edudigital</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
+    <!-- Top Dark Forest Green Header Bar -->
+    <header class="sticky top-0 z-30 bg-[#024b30] text-white shadow-md no-print">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#0a6847] border border-emerald-400/30 flex items-center justify-center shrink-0 shadow-xs">
+            <svg class="w-5 h-5 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Rangking Legger RDM</h1>
+            <p class="text-[11px] text-emerald-200/90 leading-tight">Raport Digital Madrasah • Hitung Peringkat Otomatis</p>
+          </div>
+        </div>
+
+        <!-- Action Menu Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Menu Khusus Admin (Muncul setelah Masuk Admin) -->
+          <div id="admin-menu-group" class="hidden flex-wrap items-center gap-2 bg-emerald-950/60 p-1 rounded-2xl border border-emerald-400/25">
+            <span class="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Menu Admin:</span>
+            <!-- 1. Data Pejabat / TTD & Wali Kelas -->
+            <button type="button" onclick="openPejabatModal()" class="px-3 py-1.5 rounded-xl bg-[#065f46] hover:bg-[#047857] text-white border border-emerald-400/30 text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer">
+              <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Data Pejabat / TTD</span>
+            </button>
+
+            <!-- 2. Upload File Baru -->
+            <button type="button" onclick="openUploadModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Upload File Baru</span>
+            </button>
+          </div>
+
+          <!-- 3. Download Excel -->
+          <button type="button" onclick="exportLeggerExcel('single')" class="px-3.5 py-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-white text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Download Excel</span>
+          </button>
+
+          <!-- 4. Cetak A4 -->
+          <button type="button" onclick="printLeggerNative()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>Cetak A4</span>
+          </button>
+
+          <!-- 5. Masuk Admin -->
+          <button type="button" id="btn-open-login" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 transition shadow-xs cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span>Masuk Admin</span>
+          </button>
+
+          <button type="button" id="btn-admin-logout" onclick="handleLogout()" class="hidden px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold items-center gap-1.5 transition cursor-pointer" title="Klik untuk keluar mode admin">
+            <span>Keluar Admin</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+      <!-- 1. IDENTITY & CLASS SELECTOR BAR (5 COLUMNS) -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-5 py-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+          <!-- Madrasah / Sekolah -->
+          <div class="pl-3 border-l-4 border-emerald-600">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">MADRASAH / SEKOLAH</div>
+            <div id="info-madrasah" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">MIS NURUL ISLAM</div>
+          </div>
+
+          <!-- Kelas Selector (I - VI) -->
+          <div class="pt-3 sm:pt-0 sm:pl-4">
+            <div class="pl-3 border-l-4 border-emerald-600">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">KELAS (PILIH 1–6)</div>
+              <select id="class-selector" onchange="selectKelas(this.value)" class="mt-0.5 text-sm sm:text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer pr-4">
+                <option value="I">I (Satu)</option>
+                <option value="II">II (Dua)</option>
+                <option value="III">III (Tiga)</option>
+                <option value="IV">IV (Empat)</option>
+                <option value="V">V (Lima)</option>
+                <option value="VI">VI (Enam)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Semester -->
+          <div class="pt-3 sm:pt-0 sm:pl-4">
+            <div class="pl-3 border-l-4 border-emerald-600">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">SEMESTER</div>
+              <div id="info-semester" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">Ganjil</div>
+            </div>
+          </div>
+
+          <!-- Tahun Ajaran -->
+          <div class="pt-3 sm:pt-0 sm:pl-4">
+            <div class="pl-3 border-l-4 border-emerald-600">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">TAHUN AJARAN</div>
+              <div id="info-tahun" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">2026/2027</div>
+            </div>
+          </div>
+
+          <!-- Populasi & Rata-rata -->
+          <div class="pt-3 sm:pt-0 sm:pl-4">
+            <div class="pl-3 border-l-4 border-emerald-600">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">POPULASI & RATA-RATA</div>
+              <div id="info-populasi" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">18 Siswa • Rata2 79.62</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PODIUM 3 BESAR PERINGKAT KELAS -->
+      <section class="bg-gradient-to-br from-[#024b30] via-[#065f46] to-[#023b26] rounded-3xl p-5 sm:p-6 text-white shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold tracking-tight">Podium 3 Besar Peringkat Kelas</h2>
+              <p class="text-xs text-emerald-200/85">Berdasarkan jumlah nilai & rata-rata tertinggi</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="podium-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end mt-5"></div>
+      </section>
+
+      <!-- 3. 4 KPI METRIC SUMMARY CARDS -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Rata-rata Kelas</div>
+            <div id="kpi-class-avg" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">79.62</div>
+            <div id="kpi-subject-count" class="text-[11px] text-slate-400 mt-1">Dari 10 mata pelajaran</div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-500">Nilai Rata-rata Tertinggi</div>
+            <div id="kpi-highest-avg" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">92.70</div>
+            <div id="kpi-highest-name" class="text-[11px] text-slate-500 font-medium truncate mt-1">Kania Almeera Maritza</div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-500">Nilai Rata-rata Terendah</div>
+            <div id="kpi-lowest-avg" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">68.70</div>
+            <div id="kpi-lowest-name" class="text-[11px] text-slate-500 font-medium truncate mt-1">NURAHAYU AGUSTINA</div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Siswa Nilai &lt; KKM</div>
+            <div id="kpi-below-kkm-count" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">14</div>
+            <div id="kpi-kkm-label" class="text-[11px] text-slate-400 mt-1">Batas KKM: 75</div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FILTER & CONTROL TOOLBAR (6 CONTROLS) -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+          <div class="lg:col-span-3">
+            <label for="legger-search" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">CARI NAMA / NIS / NISN</label>
+            <input type="text" id="legger-search" oninput="renderLeggerTable()" placeholder="Ketik nama siswa atau NIS..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 text-xs font-medium outline-none transition" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="filter-gender" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">JENIS KELAMIN</label>
+            <select id="filter-gender" onchange="renderLeggerTable()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 text-xs font-semibold text-slate-800 outline-none cursor-pointer">
+              <option value="ALL">Semua (L & P)</option>
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="filter-subject-group" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">KELOMPOK MAPEL</label>
+            <select id="filter-subject-group" onchange="renderLeggerTable()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 text-xs font-semibold text-slate-800 outline-none cursor-pointer">
+              <option value="ALL">Semua Mapel</option>
+              <option value="PAI">Kelompok PAI</option>
+              <option value="UMUM">Kelompok Umum</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="tie-rule-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">ATURAN NILAI SERI</label>
+            <select id="tie-rule-select" onchange="onTieRuleChange()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 text-xs font-semibold text-slate-800 outline-none cursor-pointer">
+              <option value="standard">Standar (1, 2, 2, 4)</option>
+              <option value="sequential">Berurutan (1, 2, 3, 4)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label for="legger-sort" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">URUTKAN TABEL</label>
+            <select id="legger-sort" onchange="renderLeggerTable()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 text-xs font-semibold text-slate-800 outline-none cursor-pointer">
+              <option value="rank_asc">Peringkat Terbaik</option>
+              <option value="rank_desc">Peringkat Terendah</option>
+              <option value="name_asc">Nama Siswa (A → Z)</option>
+              <option value="name_desc">Nama Siswa (Z → A)</option>
+              <option value="no">Nomor Urut Absen</option>
+              <option value="only_top3">Filter: Juara 1, 2, 3</option>
+              <option value="only_below_kkm">Filter: Nilai &lt; KKM</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DAFTAR NILAI & PERINGKAT SISWA TABLE CARD -->
+      <section id="legger-pdf-container" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 id="table-card-title" class="text-sm sm:text-base font-extrabold text-slate-900">Daftar Nilai &amp; Peringkat Siswa (18 Siswa)</h3>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="openPejabatModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition cursor-pointer" title="Dikelola melalui Menu Admin">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              <span id="table-ttd-pill">TTD: Irma Sari Yulianti, S.Ag &amp; Tafsirah, S.Pd</span>
+            </button>
+
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+              <span class="w-3 h-3 rounded-xs bg-rose-100 border border-rose-300 inline-block"></span>
+              <span>Nilai di bawah KKM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="legger-thead"></thead>
+            <tbody id="legger-tbody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="legger-tfoot" class="bg-slate-50 font-bold text-slate-800 border-t-2 border-slate-200"></tfoot>
+          </table>
+        </div>
+
+        <div id="legger-signature-preview" class="px-6 sm:px-12 py-6 bg-slate-50/50 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs text-slate-800"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hidden Print Staging Area -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI APLIKASI
+    // UBAH IS_PREVIEW KE false JIKA SUDAH DI-DEPLOY DAN DI-HUBUNGKAN KE GAS BACKEND
+    // =========================================================================
+    const IS_PREVIEW = true;
+    const ALL_SIX_CLASSES = ["I", "II", "III", "IV", "V", "VI"];
+    const PAI_SUBJECT_CODES = ["QH", "AA", "FIK", "SKI"];
+
+    // =========================================================================
+    // DATASET LEGGER RDM REAL (68 SISWA KELAS I - IV MIS NURUL ISLAM)
+    // =========================================================================
+    const DUMMY_LEGGER_DATA = {
+      "I": {
+        kelas: "I",
+        semester: "Ganjil",
+        tahunAjaran: "2026/2027",
+        madrasah: "MIS NURUL ISLAM",
+        subjects: ["QH", "AA", "FIK", "BA", "PP", "BIndo", "MTK", "PJOK", "SBP", "Bing"],
+        students: [
+          { no: 1, nis: "260001", nisn: "3209414376", nama: "AHMAD RAFKA MUBARAK", jk: "L", scores: { QH: 91, AA: 82, FIK: 90, BA: 85, PP: 93, BIndo: 83, MTK: 87, PJOK: 84, SBP: 90, Bing: 78 }, jumlah: 863, rataRata: 86.30, peringkat: 4 },
+          { no: 2, nis: "260002", nisn: "3205409563", nama: "AISYAH ALYA", jk: "P", scores: { QH: 89, AA: 88, FIK: 87, BA: 84, PP: 81, BIndo: 87, MTK: 88, PJOK: 80, SBP: 75, Bing: 78 }, jumlah: 837, rataRata: 83.70, peringkat: 6 },
+          { no: 3, nis: "260003", nisn: "3206291148", nama: "AISYAH NUR RAFINA", jk: "P", scores: { QH: 85, AA: 80, FIK: 85, BA: 79, PP: 73, BIndo: 69, MTK: 77, PJOK: 75, SBP: 82, Bing: 73 }, jumlah: 778, rataRata: 77.80, peringkat: 10 },
+          { no: 4, nis: "260004", nisn: "3204860775", nama: "Deniya Apriliyanti", jk: "P", scores: { QH: 91, AA: 84, FIK: 90, BA: 84, PP: 74, BIndo: 67, MTK: 70, PJOK: 70, SBP: 81, Bing: 75 }, jumlah: 786, rataRata: 78.60, peringkat: 8 },
+          { no: 5, nis: "260005", nisn: "3191819561", nama: "Kania Almeera Maritza", jk: "P", scores: { QH: 97, AA: 93, FIK: 92, BA: 90, PP: 95, BIndo: 97, MTK: 87, PJOK: 87, SBP: 97, Bing: 92 }, jumlah: 927, rataRata: 92.70, peringkat: 1 },
+          { no: 6, nis: "260006", nisn: "3207067329", nama: "KINAAN DELVIN", jk: "L", scores: { QH: 86, AA: 93, FIK: 87, BA: 85, PP: 86, BIndo: 77, MTK: 81, PJOK: 86, SBP: 83, Bing: 73 }, jumlah: 837, rataRata: 83.70, peringkat: 6 },
+          { no: 7, nis: "260007", nisn: "", nama: "MUHAMMAD ABDUR RAFIQ", jk: "L", scores: { QH: 70, AA: 82, FIK: 72, BA: 76, PP: 64, BIndo: 57, MTK: 74, PJOK: 65, SBP: 67, Bing: 71 }, jumlah: 698, rataRata: 69.80, peringkat: 17 },
+          { no: 8, nis: "260008", nisn: "3197458891", nama: "MUHAMMAD ALIF HAFIZ", jk: "L", scores: { QH: 90, AA: 87, FIK: 84, BA: 90, PP: 97, BIndo: 94, MTK: 86, PJOK: 73, SBP: 82, Bing: 78 }, jumlah: 861, rataRata: 86.10, peringkat: 5 },
+          { no: 9, nis: "260009", nisn: "3207791991", nama: "MUHAMMAD ALWI", jk: "L", scores: { QH: 74, AA: 81, FIK: 72, BA: 78, PP: 80, BIndo: 69, MTK: 77, PJOK: 71, SBP: 70, Bing: 75 }, jumlah: 747, rataRata: 74.70, peringkat: 13 },
+          { no: 10, nis: "260010", nisn: "3205349610", nama: "MUHAMMAD HASYIQ HABIBULLAH", jk: "L", scores: { QH: 92, AA: 90, FIK: 90, BA: 90, PP: 93, BIndo: 96, MTK: 97, PJOK: 72, SBP: 86, Bing: 81 }, jumlah: 887, rataRata: 88.70, peringkat: 3 },
+          { no: 11, nis: "260011", nisn: "3198937172", nama: "MUHAMMAD HILAL FIRDAUS", jk: "L", scores: { QH: 71, AA: 80, FIK: 73, BA: 81, PP: 70, BIndo: 76, MTK: 80, PJOK: 74, SBP: 70, Bing: 72 }, jumlah: 747, rataRata: 74.70, peringkat: 13 },
+          { no: 12, nis: "260012", nisn: "3196707849", nama: "MUHAMMAD LUTHFI", jk: "L", scores: { QH: 93, AA: 91, FIK: 90, BA: 95, PP: 87, BIndo: 91, MTK: 91, PJOK: 88, SBP: 92, Bing: 77 }, jumlah: 895, rataRata: 89.50, peringkat: 2 },
+          { no: 13, nis: "250007", nisn: "3187109964", nama: "MUHAMMAD YUSUP", jk: "L", scores: { QH: 81, AA: 82, FIK: 71, BA: 84, PP: 86, BIndo: 80, MTK: 86, PJOK: 71, SBP: 72, Bing: 73 }, jumlah: 786, rataRata: 78.60, peringkat: 8 },
+          { no: 14, nis: "260013", nisn: "3209912396", nama: "NAJMI NUR KARIMA", jk: "P", scores: { QH: 75, AA: 81, FIK: 84, BA: 85, PP: 61, BIndo: 63, MTK: 63, PJOK: 73, SBP: 69, Bing: 71 }, jumlah: 725, rataRata: 72.50, peringkat: 16 },
+          { no: 15, nis: "260014", nisn: "3197022271", nama: "NUR SABELLA", jk: "P", scores: { QH: 82, AA: 80, FIK: 75, BA: 85, PP: 78, BIndo: 63, MTK: 70, PJOK: 72, SBP: 72, Bing: 74 }, jumlah: 751, rataRata: 75.10, peringkat: 12 },
+          { no: 16, nis: "260015", nisn: "3195395922", nama: "NURAHAYU AGUSTINA", jk: "P", scores: { QH: 73, AA: 78, FIK: 72, BA: 79, PP: 58, BIndo: 62, MTK: 54, PJOK: 73, SBP: 68, Bing: 70 }, jumlah: 687, rataRata: 68.70, peringkat: 18 },
+          { no: 17, nis: "260016", nisn: "3192036489", nama: "RAFLY NUR AHMAD", jk: "L", scores: { QH: 78, AA: 80, FIK: 84, BA: 85, PP: 70, BIndo: 69, MTK: 79, PJOK: 79, SBP: 79, Bing: 74 }, jumlah: 777, rataRata: 77.70, peringkat: 11 },
+          { no: 18, nis: "260017", nisn: "3190332908", nama: "Siti Nabila Maulana", jk: "P", scores: { QH: 81, AA: 83, FIK: 75, BA: 82, PP: 73, BIndo: 60, MTK: 71, PJOK: 72, SBP: 75, Bing: 71 }, jumlah: 743, rataRata: 74.30, peringkat: 15 }
+        ]
+      },
+      "II": {
+        kelas: "II",
+        semester: "Ganjil",
+        tahunAjaran: "2026/2027",
+        madrasah: "MIS NURUL ISLAM",
+        subjects: ["QH", "AA", "FIK", "BA", "PP", "BIndo", "MTK", "PJOK", "SBP", "Bing"],
+        students: [
+          { no: 1, nis: "250009", nisn: "3151838866", nama: "ADELIA FARANISA", jk: "P", scores: { QH: 95, AA: 95, FIK: 94, BA: 90, PP: 98, BIndo: 96, MTK: 94, PJOK: 94, SBP: 95, Bing: 94 }, jumlah: 945, rataRata: 94.50, peringkat: 1 },
+          { no: 2, nis: "240002", nisn: "3187708733", nama: "AHMAD HASYIM ANSARI", jk: "L", scores: { QH: 84, AA: 73, FIK: 77, BA: 79, PP: 67, BIndo: 75, MTK: 72, PJOK: 85, SBP: 81, Bing: 71 }, jumlah: 764, rataRata: 76.40, peringkat: 12 },
+          { no: 3, nis: "250011", nisn: "3185770468", nama: "AMALIA HUSNA NADIA", jk: "P", scores: { QH: 91, AA: 94, FIK: 94, BA: 90, PP: 89, BIndo: 89, MTK: 88, PJOK: 88, SBP: 93, Bing: 81 }, jumlah: 897, rataRata: 89.70, peringkat: 4 },
+          { no: 4, nis: "250013", nisn: "3190036859", nama: "BAZILA AZARIA SUSANTO", jk: "P", scores: { QH: 92, AA: 89, FIK: 88, BA: 87, PP: 89, BIndo: 88, MTK: 95, PJOK: 92, SBP: 93, Bing: 85 }, jumlah: 898, rataRata: 89.80, peringkat: 3 },
+          { no: 5, nis: "250014", nisn: "3185982128", nama: "GUSTI CAHYA REGITA", jk: "P", scores: { QH: 79, AA: 79, FIK: 71, BA: 78, PP: 74, BIndo: 76, MTK: 76, PJOK: 86, SBP: 83, Bing: 72 }, jumlah: 774, rataRata: 77.40, peringkat: 11 },
+          { no: 6, nis: "250008", nisn: "3186689309", nama: "MUHAMMAD ABYAN SHAKEEL", jk: "L", scores: { QH: 85, AA: 89, FIK: 76, BA: 85, PP: 83, BIndo: 76, MTK: 89, PJOK: 89, SBP: 91, Bing: 78 }, jumlah: 841, rataRata: 84.10, peringkat: 6 },
+          { no: 7, nis: "250012", nisn: "3194191142", nama: "MUHAMMAD AL-FARIZKY RAHMATULLAH", jk: "L", scores: { QH: 76, AA: 73, FIK: 71, BA: 76, PP: 69, BIndo: 73, MTK: 67, PJOK: 76, SBP: 84, Bing: 74 }, jumlah: 739, rataRata: 73.90, peringkat: 13 },
+          { no: 8, nis: "250004", nisn: "3186948424", nama: "MUHAMMAD AZKA AZHARI", jk: "L", scores: { QH: 90, AA: 83, FIK: 89, BA: 85, PP: 75, BIndo: 85, MTK: 74, PJOK: 84, SBP: 81, Bing: 76 }, jumlah: 822, rataRata: 82.20, peringkat: 8 },
+          { no: 9, nis: "250010", nisn: "3192245323", nama: "MUHAMMAD HUSEIN", jk: "L", scores: { QH: 76, AA: 84, FIK: 85, BA: 78, PP: 76, BIndo: 80, MTK: 78, PJOK: 91, SBP: 84, Bing: 74 }, jumlah: 806, rataRata: 80.60, peringkat: 9 },
+          { no: 10, nis: "250001", nisn: "3183825772", nama: "MUHAMMAD ROOFIIF MUSYAFFA", jk: "L", scores: { QH: 94, AA: 82, FIK: 89, BA: 89, PP: 89, BIndo: 85, MTK: 80, PJOK: 91, SBP: 84, Bing: 78 }, jumlah: 861, rataRata: 86.10, peringkat: 5 },
+          { no: 11, nis: "250015", nisn: "3188633421", nama: "MUHAMMAD ZUNA SAPUTRA", jk: "L", scores: { QH: 80, AA: 74, FIK: 71, BA: 78, PP: 73, BIndo: 70, MTK: 65, PJOK: 75, SBP: 78, Bing: 72 }, jumlah: 736, rataRata: 73.60, peringkat: 14 },
+          { no: 12, nis: "250005", nisn: "3180402086", nama: "NADHIFA ZAHIDAH", jk: "P", scores: { QH: 95, AA: 95, FIK: 96, BA: 89, PP: 83, BIndo: 92, MTK: 86, PJOK: 95, SBP: 87, Bing: 83 }, jumlah: 901, rataRata: 90.10, peringkat: 2 },
+          { no: 13, nis: "250006", nisn: "3191767196", nama: "NOOR AMIRA", jk: "P", scores: { QH: 77, AA: 81, FIK: 80, BA: 82, PP: 83, BIndo: 79, MTK: 71, PJOK: 89, SBP: 82, Bing: 79 }, jumlah: 803, rataRata: 80.30, peringkat: 10 },
+          { no: 14, nis: "250003", nisn: "3198441567", nama: "SYAFIRA AZKADINA AZZAHRA", jk: "P", scores: { QH: 82, AA: 89, FIK: 94, BA: 87, PP: 75, BIndo: 77, MTK: 73, PJOK: 84, SBP: 84, Bing: 80 }, jumlah: 825, rataRata: 82.50, peringkat: 7 }
+        ]
+      },
+      "III": {
+        kelas: "III",
+        semester: "Ganjil",
+        tahunAjaran: "2026/2027",
+        madrasah: "MIS NURUL ISLAM",
+        subjects: ["QH", "AA", "FIK", "SKI", "BA", "PP", "BIndo", "MTK", "IPAS", "PJOK", "SBP", "Bing", "BTA"],
+        students: [
+          { no: 1, nis: "240004", nisn: "3174774555", nama: "GUSTI AMELIA PUTRI", jk: "P", scores: { QH: 77, AA: 87, FIK: 74, SKI: 75, BA: 84, PP: 84, BIndo: 80, MTK: 77, IPAS: 81, PJOK: 84, SBP: 84, Bing: 72, BTA: 79 }, jumlah: 1038, rataRata: 79.85, peringkat: 12 },
+          { no: 2, nis: "240005", nisn: "3181809059", nama: "LUQYANA KHALWA", jk: "P", scores: { QH: 78, AA: 77, FIK: 76, SKI: 77, BA: 84, PP: 85, BIndo: 75, MTK: 73, IPAS: 77, PJOK: 82, SBP: 74, Bing: 73, BTA: 84 }, jumlah: 1015, rataRata: 78.08, peringkat: 13 },
+          { no: 3, nis: "240006", nisn: "3179146260", nama: "MUHAMMAD ABDA ALFATTAH", jk: "L", scores: { QH: 97, AA: 95, FIK: 92, SKI: 96, BA: 90, PP: 99, BIndo: 89, MTK: 95, IPAS: 85, PJOK: 88, SBP: 91, Bing: 84, BTA: 99 }, jumlah: 1200, rataRata: 92.31, peringkat: 1 },
+          { no: 4, nis: "240007", nisn: "3177301387", nama: "MUHAMMAD AHZA DANISH", jk: "L", scores: { QH: 77, AA: 73, FIK: 71, SKI: 74, BA: 78, PP: 76, BIndo: 74, MTK: 61, IPAS: 72, PJOK: 79, SBP: 71, Bing: 70, BTA: 76 }, jumlah: 952, rataRata: 73.23, peringkat: 14 },
+          { no: 5, nis: "240008", nisn: "3180577211", nama: "MUHAMMAD AL FATIH", jk: "L", scores: { QH: 81, AA: 77, FIK: 79, SKI: 81, BA: 84, PP: 88, BIndo: 83, MTK: 80, IPAS: 88, PJOK: 85, SBP: 91, Bing: 85, BTA: 84 }, jumlah: 1086, rataRata: 83.54, peringkat: 7 },
+          { no: 6, nis: "240009", nisn: "3186563916", nama: "MUHAMMAD INSAN KAMIL", jk: "L", scores: { QH: 83, AA: 76, FIK: 87, SKI: 87, BA: 85, PP: 87, BIndo: 77, MTK: 69, IPAS: 83, PJOK: 84, SBP: 77, Bing: 74, BTA: 85 }, jumlah: 1054, rataRata: 81.08, peringkat: 9 },
+          { no: 7, nis: "240010", nisn: "3170539674", nama: "MUHAMMAD KEVIN LUTHFI", jk: "L", scores: { QH: 94, AA: 95, FIK: 85, SKI: 89, BA: 84, PP: 95, BIndo: 93, MTK: 89, IPAS: 91, PJOK: 84, SBP: 94, Bing: 85, BTA: 85 }, jumlah: 1163, rataRata: 89.46, peringkat: 2 },
+          { no: 8, nis: "250017", nisn: "0143806074", nama: "MUHAMMAD SALMAN AIDIL", jk: "L", scores: { QH: 91, AA: 87, FIK: 84, SKI: 86, BA: 85, PP: 94, BIndo: 87, MTK: 81, IPAS: 92, PJOK: 82, SBP: 93, Bing: 82, BTA: 84 }, jumlah: 1128, rataRata: 86.77, peringkat: 5 },
+          { no: 9, nis: "240011", nisn: "3181228505", nama: "NUR KHADIZAH AGUSTINA", jk: "P", scores: { QH: 93, AA: 87, FIK: 92, SKI: 87, BA: 88, PP: 89, BIndo: 82, MTK: 77, IPAS: 86, PJOK: 88, SBP: 79, Bing: 84, BTA: 82 }, jumlah: 1114, rataRata: 85.69, peringkat: 6 },
+          { no: 10, nis: "240012", nisn: "3188977185", nama: "NUSAIBAH IZZATI IRDINA", jk: "P", scores: { QH: 88, AA: 83, FIK: 82, SKI: 83, BA: 84, PP: 83, BIndo: 75, MTK: 64, IPAS: 86, PJOK: 84, SBP: 76, Bing: 72, BTA: 81 }, jumlah: 1041, rataRata: 80.08, peringkat: 11 },
+          { no: 11, nis: "240013", nisn: "3183089198", nama: "RANIA PUTRI NURHAMIDI", jk: "P", scores: { QH: 86, AA: 85, FIK: 89, SKI: 97, BA: 88, PP: 93, BIndo: 85, MTK: 80, IPAS: 95, PJOK: 87, SBP: 85, Bing: 70, BTA: 90 }, jumlah: 1130, rataRata: 86.92, peringkat: 4 },
+          { no: 12, nis: "240014", nisn: "3170307492", nama: "RISKA AZIZAH", jk: "P", scores: { QH: 81, AA: 78, FIK: 78, SKI: 83, BA: 85, PP: 87, BIndo: 75, MTK: 83, IPAS: 83, PJOK: 84, SBP: 74, Bing: 70, BTA: 84 }, jumlah: 1045, rataRata: 80.38, peringkat: 10 },
+          { no: 13, nis: "240015", nisn: "3184084782", nama: "RIZQITHA FEBBY ANSYARI", jk: "P", scores: { QH: 86, AA: 87, FIK: 88, SKI: 84, BA: 84, PP: 89, BIndo: 81, MTK: 79, IPAS: 88, PJOK: 79, SBP: 84, Bing: 74, BTA: 82 }, jumlah: 1085, rataRata: 83.46, peringkat: 8 },
+          { no: 14, nis: "250019", nisn: "3175736126", nama: "YASMINE NUR ZHAFIRA", jk: "P", scores: { QH: 90, AA: 88, FIK: 87, SKI: 88, BA: 87, PP: 98, BIndo: 90, MTK: 82, IPAS: 92, PJOK: 88, SBP: 95, Bing: 78, BTA: 90 }, jumlah: 1153, rataRata: 88.69, peringkat: 3 }
+        ]
+      },
+      "IV": {
+        kelas: "IV",
+        semester: "Ganjil",
+        tahunAjaran: "2026/2027",
+        madrasah: "MIS NURUL ISLAM",
+        subjects: ["QH", "AA", "FIK", "SKI", "BA", "PP", "BIndo", "MTK", "IPAS", "PJOK", "SBP", "Bing", "BTA"],
+        students: [
+          { no: 1, nis: "230001", nisn: "3178264916", nama: "ADIRA AZZAHRA", jk: "P", scores: { QH: 78, AA: 79, FIK: 82, SKI: 81, BA: 76, PP: 74, BIndo: 77, MTK: 85, IPAS: 74, PJOK: 79, SBP: 77, Bing: 75, BTA: 81 }, jumlah: 1018, rataRata: 78.31, peringkat: 16 },
+          { no: 2, nis: "250016", nisn: "3163560728", nama: "AHMAD AYYAS", jk: "L", scores: { QH: 74, AA: 76, FIK: 83, SKI: 75, BA: 76, PP: 75, BIndo: 76, MTK: 76, IPAS: 75, PJOK: 76, SBP: 75, Bing: 78, BTA: 76 }, jumlah: 991, rataRata: 76.23, peringkat: 19 },
+          { no: 3, nis: "230002", nisn: "3164655411", nama: "AHMAD NABIL PRATAMA", jk: "L", scores: { QH: 84, AA: 83, FIK: 85, SKI: 87, BA: 81, PP: 87, BIndo: 87, MTK: 87, IPAS: 86, PJOK: 79, SBP: 86, Bing: 73, BTA: 82 }, jumlah: 1087, rataRata: 83.62, peringkat: 11 },
+          { no: 4, nis: "230003", nisn: "3167672192", nama: "ALIFYA", jk: "P", scores: { QH: 79, AA: 83, FIK: 80, SKI: 87, BA: 81, PP: 80, BIndo: 84, MTK: 92, IPAS: 82, PJOK: 81, SBP: 83, Bing: 81, BTA: 81 }, jumlah: 1074, rataRata: 82.62, peringkat: 12 },
+          { no: 5, nis: "230004", nisn: "3168071300", nama: "ANIRA MAULIDATUNNISA", jk: "P", scores: { QH: 92, AA: 92, FIK: 93, SKI: 94, BA: 85, PP: 97, BIndo: 96, MTK: 98, IPAS: 88, PJOK: 91, SBP: 93, Bing: 84, BTA: 98 }, jumlah: 1201, rataRata: 92.38, peringkat: 2 },
+          { no: 6, nis: "230005", nisn: "3170072330", nama: "AQILA MISHA SHAFANA", jk: "P", scores: { QH: 79, AA: 81, FIK: 81, SKI: 81, BA: 79, PP: 83, BIndo: 84, MTK: 77, IPAS: 84, PJOK: 78, SBP: 84, Bing: 72, BTA: 78 }, jumlah: 1041, rataRata: 80.08, peringkat: 15 },
+          { no: 7, nis: "230006", nisn: "3172239899", nama: "ATSILA ADIESKA RAMADHANI", jk: "P", scores: { QH: 85, AA: 87, FIK: 90, SKI: 87, BA: 76, PP: 92, BIndo: 97, MTK: 92, IPAS: 90, PJOK: 76, SBP: 92, Bing: 81, BTA: 79 }, jumlah: 1124, rataRata: 86.46, peringkat: 7 },
+          { no: 8, nis: "260018", nisn: "3165356367", nama: "AZKAYRA HASNA NELIDA", jk: "P", scores: { QH: 83, AA: 91, FIK: 90, SKI: 84, BA: 76, PP: 90, BIndo: 88, MTK: 84, IPAS: 90, PJOK: 76, SBP: 86, Bing: 72, BTA: 82 }, jumlah: 1092, rataRata: 84.00, peringkat: 10 },
+          { no: 9, nis: "250018", nisn: "3168105336", nama: "Ahmad Faisal", jk: "L", scores: { QH: 75, AA: 74, FIK: 72, SKI: 76, BA: 76, PP: 73, BIndo: 74, MTK: 72, IPAS: 74, PJOK: 76, SBP: 75, Bing: 70, BTA: 79 }, jumlah: 966, rataRata: 74.31, peringkat: 20 },
+          { no: 10, nis: "230008", nisn: "3178359528", nama: "FATIMAH ADIBAH", jk: "P", scores: { QH: 75, AA: 77, FIK: 78, SKI: 75, BA: 76, PP: 81, BIndo: 83, MTK: 75, IPAS: 83, PJOK: 76, SBP: 79, Bing: 75, BTA: 76 }, jumlah: 1009, rataRata: 77.62, peringkat: 18 },
+          { no: 11, nis: "230009", nisn: "3174655042", nama: "KAYLA WENNY ISMAIL", jk: "P", scores: { QH: 85, AA: 95, FIK: 89, SKI: 88, BA: 86, PP: 94, BIndo: 93, MTK: 99, IPAS: 88, PJOK: 86, SBP: 91, Bing: 86, BTA: 84 }, jumlah: 1164, rataRata: 89.54, peringkat: 3 },
+          { no: 12, nis: "230010", nisn: "3150491602", nama: "MOZZA NUR FAIHANAH", jk: "P", scores: { QH: 82, AA: 90, FIK: 84, SKI: 88, BA: 81, PP: 90, BIndo: 90, MTK: 95, IPAS: 90, PJOK: 82, SBP: 92, Bing: 84, BTA: 85 }, jumlah: 1133, rataRata: 87.15, peringkat: 6 },
+          { no: 13, nis: "230025", nisn: "3165201532", nama: "MUHAMMAD ARKADINATA", jk: "L", scores: { QH: 75, AA: 74, FIK: 79, SKI: 81, BA: 76, PP: 78, BIndo: 79, MTK: 74, IPAS: 78, PJOK: 76, SBP: 81, Bing: 72, BTA: 78 }, jumlah: 1001, rataRata: 77.00, peringkat: 19 },
+          { no: 14, nis: "230012", nisn: "3170859713", nama: "MUHAMMAD HASYIS KHOIRULLAH", jk: "L", scores: { QH: 80, AA: 86, FIK: 86, SKI: 86, BA: 85, PP: 81, BIndo: 85, MTK: 85, IPAS: 82, PJOK: 84, SBP: 88, Bing: 77, BTA: 89 }, jumlah: 1094, rataRata: 84.15, peringkat: 9 },
+          { no: 15, nis: "230013", nisn: "3174241553", nama: "MUHAMMAD KAMIL", jk: "L", scores: { QH: 96, AA: 93, FIK: 98, SKI: 98, BA: 93, PP: 96, BIndo: 94, MTK: 97, IPAS: 98, PJOK: 97, SBP: 93, Bing: 89, BTA: 90 }, jumlah: 1232, rataRata: 94.77, peringkat: 1 },
+          { no: 16, nis: "220015", nisn: "3151213130", nama: "MUHAMMAD NOR KHOLIK", jk: "L", scores: { QH: 70, AA: 73, FIK: 72, SKI: 73, BA: 76, PP: 69, BIndo: 70, MTK: 73, IPAS: 70, PJOK: 76, SBP: 72, Bing: 70, BTA: 76 }, jumlah: 940, rataRata: 72.31, peringkat: 22 },
+          { no: 17, nis: "230014", nisn: "3150181229", nama: "MUHAMMAD RASYID", jk: "L", scores: { QH: 72, AA: 75, FIK: 72, SKI: 75, BA: 76, PP: 73, BIndo: 76, MTK: 73, IPAS: 75, PJOK: 76, SBP: 75, Bing: 70, BTA: 78 }, jumlah: 966, rataRata: 74.31, peringkat: 20 },
+          { no: 18, nis: "230018", nisn: "3162512763", nama: "NADILA SEPTIANA PUTRI", jk: "P", scores: { QH: 83, AA: 87, FIK: 77, SKI: 86, BA: 85, PP: 91, BIndo: 88, MTK: 87, IPAS: 89, PJOK: 84, SBP: 94, Bing: 82, BTA: 85 }, jumlah: 1118, rataRata: 86.00, peringkat: 8 },
+          { no: 19, nis: "230019", nisn: "3178018630", nama: "NIDA RIZKIA", jk: "P", scores: { QH: 80, AA: 76, FIK: 79, SKI: 82, BA: 78, PP: 76, BIndo: 75, MTK: 79, IPAS: 75, PJOK: 78, SBP: 81, Bing: 75, BTA: 76 }, jumlah: 1010, rataRata: 77.69, peringkat: 17 },
+          { no: 20, nis: "230020", nisn: "3160164405", nama: "NOOR SYIFA KAMILA", jk: "P", scores: { QH: 86, AA: 89, FIK: 85, SKI: 87, BA: 85, PP: 88, BIndo: 92, MTK: 93, IPAS: 88, PJOK: 84, SBP: 95, Bing: 82, BTA: 85 }, jumlah: 1139, rataRata: 87.62, peringkat: 5 },
+          { no: 21, nis: "230021", nisn: "3169471718", nama: "NUR AINI", jk: "L", scores: { QH: 84, AA: 88, FIK: 83, SKI: 84, BA: 76, PP: 81, BIndo: 82, MTK: 79, IPAS: 80, PJOK: 76, SBP: 85, Bing: 71, BTA: 81 }, jumlah: 1050, rataRata: 80.77, peringkat: 13 },
+          { no: 22, nis: "230024", nisn: "3163919070", nama: "RIHANNA RAINA PUTRI", jk: "P", scores: { QH: 91, AA: 94, FIK: 87, SKI: 93, BA: 77, PP: 98, BIndo: 95, MTK: 92, IPAS: 95, PJOK: 80, SBP: 94, Bing: 79, BTA: 85 }, jumlah: 1160, rataRata: 89.23, peringkat: 4 }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // STATE APLIKASI GLOBAL
+    // =========================================================================
+    const appState = {
+      user: null,
+      selectedKelas: "I",
+      targetUploadKelas: null,
+      tieRule: "standard",
+      leggerData: {},
+      settings: {
+        namaMadrasah: "MIS NURUL ISLAM",
+        alamatMadrasah: "Jalan A. Yani Km.5 RT.01 No.32 Banjarmasin 70249 Telp. (0511) 3275466 • e-mail : nurulislamkm5@yahoo.com",
+        tahunAjaran: "2026/2027",
+        semester: "Ganjil",
+        kkm: 75,
+        tempatCetak: "Banjarmasin",
+        kepalaNama: "Irma Sari Yulianti, S.Ag",
+        kepalaNip: "NIP. 19710727 199203 2001",
+        tglMasehi: "19 Desember 2026"
+      },
+      waliKelas: {
+        "I": { nama: "Tafsirah, S.Pd", nip: "NIP. -" },
+        "II": { nama: "Wali Kelas II, S.Pd.I", nip: "NIP. -" },
+        "III": { nama: "Wali Kelas III, S.Pd", nip: "NIP. -" },
+        "IV": { nama: "Wali Kelas IV, S.Pd", nip: "NIP. -" },
+        "V": { nama: "Wali Kelas V, S.Pd", nip: "NIP. -" },
+        "VI": { nama: "Wali Kelas VI, S.Pd", nip: "NIP. -" }
+      }
+    };
+
+    // =========================================================================
+    // KALKULASI OTOMATIS JUMLAH, RATA-RATA & ATURAN NILAI SERI
+    // =========================================================================
+    function applyRankingRuleToClass(cls) {
+      if (!cls || !Array.isArray(cls.students)) return;
+      const rule = appState.tieRule || "standard";
+
+      cls.students.forEach((stu) => {
+        let total = 0;
+        cls.subjects.forEach((subj) => {
+          total += Number(stu.scores[subj]) || 0;
+        });
+        stu.jumlah = total;
+        stu.rataRata = cls.subjects.length > 0 ? Number((total / cls.subjects.length).toFixed(2)) : 0;
+      });
+
+      const sorted = [...cls.students].sort((a, b) => b.jumlah - a.jumlah || a.no - b.no);
+      sorted.forEach((stu, idx) => {
+        if (rule === "sequential") {
+          stu.peringkat = idx + 1;
+        } else {
+          if (idx > 0 && stu.jumlah === sorted[idx - 1].jumlah) {
+            stu.peringkat = sorted[idx - 1].peringkat;
+          } else {
+            stu.peringkat = idx + 1;
+          }
+        }
+      });
+    }
+
+    function applyRankingRuleAllClasses() {
+      Object.keys(appState.leggerData).forEach((k) => {
+        applyRankingRuleToClass(appState.leggerData[k]);
+      });
+    }
+
+    function onTieRuleChange() {
+      appState.tieRule = document.getElementById("tie-rule-select").value;
+      applyRankingRuleAllClasses();
+      refreshAllUI();
+    }
+
+    // =========================================================================
+    // DOM BUILDER HELPER
+    // =========================================================================
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    // =========================================================================
+    // MODAL HELPERS & AUTH ADMIN
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function openPejabatModal() {
+      if (!appState.user) {
+        showToast("Silakan masuk sebagai Admin terlebih dahulu untuk mengatur Data Pejabat & Wali Kelas.", "info");
+        openLoginModal();
+        return;
+      }
+      renderSettingsForm();
+      openModal("pejabat-modal");
+    }
+
+    function openUploadModal() {
+      if (!appState.user) {
+        showToast("Silakan masuk sebagai Admin terlebih dahulu untuk mengunggah file legger.", "info");
+        openLoginModal();
+        return;
+      }
+      renderImportSixClassesGrid();
+      openModal("upload-modal");
+    }
+
+    function openLoginModal() {
+      const badge = document.getElementById("mode-badge");
+      const demoBox = document.getElementById("preview-credentials-box");
+      badge.innerHTML = "";
+      if (IS_PREVIEW) {
+        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-amber-500 animate-pulse"));
+        badge.appendChild(document.createTextNode(" Mode Preview"));
+        demoBox.classList.remove("hidden");
+      } else {
+        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-emerald-500"));
+        badge.appendChild(document.createTextNode(" Mode Produksi GAS"));
+        demoBox.classList.add("hidden");
+      }
+      openModal("login-modal");
+    }
+
+    function fillDemoLogin(user, pass) {
+      document.getElementById("login-username").value = user;
+      document.getElementById("login-password").value = pass;
+    }
+
+    function updateAdminHeaderState() {
+      const btnOpen = document.getElementById("btn-open-login");
+      const btnLogout = document.getElementById("btn-admin-logout");
+      const adminMenuGroup = document.getElementById("admin-menu-group");
+      if (appState.user) {
+        btnOpen.classList.add("hidden");
+        btnLogout.classList.remove("hidden");
+        btnLogout.classList.add("flex");
+        adminMenuGroup.classList.remove("hidden");
+        adminMenuGroup.classList.add("flex");
+      } else {
+        btnOpen.classList.remove("hidden");
+        btnLogout.classList.add("hidden");
+        btnLogout.classList.remove("flex");
+        adminMenuGroup.classList.add("hidden");
+        adminMenuGroup.classList.remove("flex");
+      }
+    }
+
+    function handleLogout() {
+      appState.user = null;
+      updateAdminHeaderState();
+      showToast("Keluar dari mode Admin.", "info");
+    }
+
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const username = document.getElementById("login-username").value.trim();
+      const password = document.getElementById("login-password").value.trim();
+      const btn = document.getElementById("btn-login-submit");
+
+      if (!username || !password) {
+        showToast("Username dan password wajib diisi.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      if (IS_PREVIEW) {
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = "Masuk Admin";
+          if (username === "admin" && (password === "edudigital" || password === "admin2026")) {
+            appState.user = { username: "admin", nama: "Operator RDM Madrasah", role: "admin" };
+            updateAdminHeaderState();
+            closeModal("login-modal");
+            showToast("Mode Admin aktif!", "success");
+          } else {
+            showToast("Username atau password salah. Gunakan admin / edudigital.", "error");
+          }
+        }, 250);
+      } else {
+        google.script.run
+          .withSuccessHandler((res) => {
+            btn.disabled = false;
+            btn.textContent = "Masuk Admin";
+            if (res && res.success) {
+              appState.user = res.user;
+              updateAdminHeaderState();
+              closeModal("login-modal");
+              showToast(`Selamat datang, ${res.user.nama}!`, "success");
+            } else {
+              showToast(res && res.message ? res.message : "Login gagal.", "error");
+            }
+          })
+          .withFailureHandler((err) => {
+            btn.disabled = false;
+            btn.textContent = "Masuk Admin";
+            showToast("Gagal menghubungi server GAS: " + err.message, "error");
+          })
+          .loginUser(username, password);
+      }
+    });
+
+    // =========================================================================
+    // TOAST NOTIFICATION
+    // =========================================================================
+    function showToast(message, type) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colorMap = {
+        success: "bg-emerald-900 border-emerald-500 text-white",
+        error: "bg-rose-900 border-rose-500 text-white",
+        info: "bg-slate-900 border-slate-600 text-white"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all ${colorMap[type] || colorMap.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // =========================================================================
+    // INITIALIZATION & RENDER PIPELINE
+    // =========================================================================
+    function initApp() {
+      setupPwa();
+      appState.leggerData = JSON.parse(JSON.stringify(DUMMY_LEGGER_DATA));
+      applyRankingRuleAllClasses();
+      refreshAllUI();
+
+      if (!IS_PREVIEW && typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.success) {
+              if (res.leggerData && Object.keys(res.leggerData).length > 0) {
+                appState.leggerData = res.leggerData;
+              }
+              if (res.settings) {
+                appState.settings = { ...appState.settings, ...res.settings };
+              }
+              if (res.waliKelas) {
+                appState.waliKelas = { ...appState.waliKelas, ...res.waliKelas };
+              }
+              applyRankingRuleAllClasses();
+              refreshAllUI();
+            }
+          })
+          .getInitialData();
+      }
+    }
+
+    function selectKelas(k) {
+      appState.selectedKelas = k;
+      document.getElementById("class-selector").value = k;
+      refreshAllUI();
+    }
+
+    function refreshAllUI() {
+      const k = appState.selectedKelas;
+      const cls = appState.leggerData[k];
+      const kkm = Number(appState.settings.kkm) || 75;
+      const wali = appState.waliKelas[k] || { nama: `Wali Kelas ${k}`, nip: "NIP. -" };
+
+      document.getElementById("info-madrasah").textContent = appState.settings.namaMadrasah;
+      document.getElementById("info-semester").textContent = (cls && cls.semester) || appState.settings.semester;
+      document.getElementById("info-tahun").textContent = (cls && cls.tahunAjaran) || appState.settings.tahunAjaran;
+      document.getElementById("kpi-kkm-label").textContent = `Batas KKM: ${kkm}`;
+      document.getElementById("table-ttd-pill").textContent = `TTD: ${appState.settings.kepalaNama} & ${wali.nama}`;
+
+      if (cls && cls.students && cls.students.length > 0) {
+        const count = cls.students.length;
+        const avgClass = cls.students.reduce((acc, s) => acc + s.rataRata, 0) / count;
+        const sorted = [...cls.students].sort((a, b) => b.jumlah - a.jumlah || a.no - b.no);
+        const top = sorted[0];
+        const low = sorted[sorted.length - 1];
+        const belowKkmStudents = cls.students.filter((s) =>
+          cls.subjects.some((subj) => (Number(s.scores[subj]) || 0) < kkm)
+        ).length;
+
+        document.getElementById("info-populasi").textContent = `${count} Siswa • Rata2 ${avgClass.toFixed(2)}`;
+        document.getElementById("kpi-class-avg").textContent = avgClass.toFixed(2);
+        document.getElementById("kpi-subject-count").textContent = `Dari ${cls.subjects.length} mata pelajaran`;
+        document.getElementById("kpi-highest-avg").textContent = top.rataRata.toFixed(2);
+        document.getElementById("kpi-highest-name").textContent = top.nama;
+        document.getElementById("kpi-lowest-avg").textContent = low.rataRata.toFixed(2);
+        document.getElementById("kpi-lowest-name").textContent = low.nama;
+        document.getElementById("kpi-below-kkm-count").textContent = belowKkmStudents;
+      } else {
+        document.getElementById("info-populasi").textContent = "0 Siswa • Belum diunggah";
+        document.getElementById("kpi-class-avg").textContent = "0.00";
+        document.getElementById("kpi-subject-count").textContent = "Belum ada data mapel";
+        document.getElementById("kpi-highest-avg").textContent = "0.00";
+        document.getElementById("kpi-highest-name").textContent = "-";
+        document.getElementById("kpi-lowest-avg").textContent = "0.00";
+        document.getElementById("kpi-lowest-name").textContent = "-";
+        document.getElementById("kpi-below-kkm-count").textContent = "0";
+      }
+
+      renderPodium();
+      renderLeggerTable();
+      renderSignatureFooter();
+    }
+
+    // =========================================================================
+    // RENDER PODIUM 3 BESAR (JUARA 2 KIRI, JUARA 1 TENGAH EMAS, JUARA 3 KANAN)
+    // =========================================================================
+    function renderPodium() {
+      const k = appState.selectedKelas;
+      const cls = appState.leggerData[k];
+      const grid = document.getElementById("podium-cards-grid");
+
+      if (!cls || !cls.students || cls.students.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-3 p-6 rounded-2xl bg-white/10 border border-white/15 text-center text-xs text-emerald-100">
+            Belum ada data siswa untuk Kelas ${k}. Klik tombol <strong>Upload File Baru</strong> di atas untuk mengunggah legger Kelas ${k}.
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...cls.students].sort((a, b) => b.jumlah - a.jumlah || a.no - b.no);
+      const slots = [
+        { rankNum: 2, student: sorted[1], label: "Juara 2", isCenter: false, badgeBg: "bg-slate-200 text-slate-900" },
+        { rankNum: 1, student: sorted[0], label: "Juara 1", isCenter: true, badgeBg: "bg-amber-400 text-slate-950" },
+        { rankNum: 3, student: sorted[2], label: "Juara 3", isCenter: false, badgeBg: "bg-orange-200 text-orange-950" }
+      ];
+
+      grid.innerHTML = slots
+        .map((slot) => {
+          const s = slot.student;
+          if (!s) {
+            return `<div class="p-5 rounded-2xl bg-white/5 border border-white/10 text-xs text-emerald-200">Data ${slot.label} belum tersedia</div>`;
+          }
+
+          const cardClass = slot.isCenter
+            ? "bg-gradient-to-b from-amber-500/25 to-emerald-950/80 border-2 border-amber-400/80 p-5 sm:p-6 shadow-xl"
+            : "bg-white/10 border border-white/15 p-4 sm:p-5";
+
+          return `
+            <div class="rounded-2xl ${cardClass} flex flex-col justify-between transition">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg ${slot.badgeBg} text-xs font-extrabold">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>${slot.label}</span>
+                  </span>
+                </div>
+
+                <div class="text-base sm:text-lg font-extrabold text-white mt-3.5 truncate" title="${s.nama}">${s.nama}</div>
+                <div class="text-xs text-emerald-200/80 font-mono mt-0.5">ID: ${s.nisn || s.nis}</div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-white/15 flex items-end justify-between">
+                <div>
+                  <div class="text-[11px] text-emerald-200/75">Jumlah Nilai</div>
+                  <div class="text-lg sm:text-xl font-extrabold text-white">${s.jumlah}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] text-emerald-200/75">Rata-rata</div>
+                  <div class="text-lg sm:text-xl font-extrabold text-amber-300">${s.rataRata.toFixed(2)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // FILTERING, SORTING & GROUPED PAI / UMUM LEGGER TABLE
+    // =========================================================================
+    function getFilteredAndSortedStudents(cls) {
+      if (!cls || !cls.students) return [];
+      const query = (document.getElementById("legger-search").value || "").toLowerCase().trim();
+      const genderFilter = document.getElementById("filter-gender").value;
+      const sortMode = document.getElementById("legger-sort").value;
+      const kkm = Number(appState.settings.kkm) || 75;
+
+      let list = cls.students.filter((s) => {
+        const matchQuery =
+          !query ||
+          s.nama.toLowerCase().includes(query) ||
+          String(s.nis).toLowerCase().includes(query) ||
+          String(s.nisn).toLowerCase().includes(query);
+
+        const matchGender = genderFilter === "ALL" || s.jk === genderFilter;
+
+        let matchRankFilter = true;
+        if (sortMode === "only_top3") {
+          matchRankFilter = s.peringkat >= 1 && s.peringkat <= 3;
+        } else if (sortMode === "only_below_kkm") {
+          matchRankFilter = cls.subjects.some((subj) => (Number(s.scores[subj]) || 0) < kkm);
+        }
+
+        return matchQuery && matchGender && matchRankFilter;
+      });
+
+      list.sort((a, b) => {
+        if (sortMode === "rank_asc" || sortMode === "only_top3" || sortMode === "only_below_kkm") {
+          return a.peringkat - b.peringkat || b.jumlah - a.jumlah || a.no - b.no;
+        }
+        if (sortMode === "rank_desc") {
+          return b.peringkat - a.peringkat || a.jumlah - b.jumlah;
+        }
+        if (sortMode === "name_asc") {
+          return a.nama.localeCompare(b.nama, "id");
+        }
+        if (sortMode === "name_desc") {
+          return b.nama.localeCompare(a.nama, "id");
+        }
+        return a.no - b.no;
+      });
+
+      return list;
+    }
+
+    function renderLeggerTable() {
+      const k = appState.selectedKelas;
+      const cls = appState.leggerData[k];
+      const thead = document.getElementById("legger-thead");
+      const tbody = document.getElementById("legger-tbody");
+      const tfoot = document.getElementById("legger-tfoot");
+      const kkm = Number(appState.settings.kkm) || 75;
+      const groupFilter = document.getElementById("filter-subject-group").value;
+
+      if (!cls || !cls.students || cls.students.length === 0) {
+        document.getElementById("table-card-title").textContent = `Daftar Nilai & Peringkat Siswa Kelas ${k} (0 Siswa)`;
+        thead.innerHTML = "";
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-12 px-4 text-center text-slate-500">
+              <div class="font-bold text-slate-700 text-sm">Data Legger Kelas ${k} Belum Tersedia</div>
+              <p class="text-xs mt-1">Klik tombol <strong>Upload File Baru</strong> di atas untuk mengunggah file legger Excel Kelas ${k}.</p>
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = "";
+        return;
+      }
+
+      const paiSubjects = cls.subjects.filter((s) => PAI_SUBJECT_CODES.includes(s));
+      const umumSubjects = cls.subjects.filter((s) => !PAI_SUBJECT_CODES.includes(s));
+
+      const showPai = (groupFilter === "ALL" || groupFilter === "PAI") && paiSubjects.length > 0;
+      const showUmum = (groupFilter === "ALL" || groupFilter === "UMUM") && umumSubjects.length > 0;
+
+      const visibleSubjects = [
+        ...(showPai ? paiSubjects : []),
+        ...(showUmum ? umumSubjects : [])
+      ];
+
+      thead.innerHTML = `
+        <tr class="text-[11px] font-bold text-slate-700 border-b border-slate-200 bg-slate-50">
+          <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-200">No</th>
+          <th rowspan="2" class="py-3 px-3 min-w-[180px] border-r border-slate-200">Nama Siswa</th>
+          <th rowspan="2" class="py-3 px-3 border-r border-slate-200">NIS / NISN</th>
+          <th rowspan="2" class="py-3 px-2.5 text-center border-r border-slate-200">JK</th>
+          ${showPai ? `<th colspan="${paiSubjects.length}" class="py-2 px-2 text-center bg-[#dcfce7] text-emerald-950 font-extrabold border-r border-emerald-200">PAI</th>` : ""}
+          ${showUmum ? `<th colspan="${umumSubjects.length}" class="py-2 px-2 text-center bg-[#dbeafe] text-blue-950 font-extrabold border-r border-blue-200">UMUM</th>` : ""}
+          <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-200 bg-slate-100">Jumlah</th>
+          <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-200 bg-slate-100">Rata-rata</th>
+          <th rowspan="2" class="py-3 px-3 text-center bg-[#059669] text-white font-extrabold">Peringkat</th>
+        </tr>
+        <tr class="text-[11px] font-bold border-b border-slate-200">
+          ${showPai ? paiSubjects.map((s) => `<th class="py-2 px-2.5 text-center bg-[#ecfdf5] text-emerald-900 border-r border-emerald-100">${s}</th>`).join("") : ""}
+          ${showUmum ? umumSubjects.map((s) => `<th class="py-2 px-2.5 text-center bg-[#eff6ff] text-blue-900 border-r border-blue-100">${s}</th>`).join("") : ""}
+        </tr>
+      `;
+
+      const filtered = getFilteredAndSortedStudents(cls);
+      document.getElementById("table-card-title").textContent = `Daftar Nilai & Peringkat Siswa (${filtered.length} Siswa)`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${visibleSubjects.length + 7}" class="py-8 text-center text-slate-500 text-xs">
+              Tidak ada siswa yang sesuai dengan filter saat ini.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filtered
+          .map((stu) => {
+            const scoreCells = visibleSubjects
+              .map((subj) => {
+                const val = Number(stu.scores[subj]) || 0;
+                const isLow = val < kkm;
+                return `<td class="py-2.5 px-2.5 text-center border-r border-slate-100 ${isLow ? "bg-rose-50 text-rose-700 font-extrabold" : "text-slate-700"}">${val}</td>`;
+              })
+              .join("");
+
+            const rankPill =
+              stu.peringkat === 1
+                ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950">#1</span>`
+                : stu.peringkat === 2
+                ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800">#2</span>`
+                : stu.peringkat === 3
+                ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-orange-200 text-orange-950">#3</span>`
+                : `<span class="font-bold text-slate-700">#${stu.peringkat}</span>`;
+
+            return `
+              <tr class="hover:bg-slate-50/90 transition">
+                <td class="py-2.5 px-3 text-center text-slate-500 font-medium border-r border-slate-100">${stu.no}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-900 border-r border-slate-100">${stu.nama}</td>
+                <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600 border-r border-slate-100">
+                  <div>${stu.nis}</div>
+                  <div class="text-slate-400">${stu.nisn || "<span class='text-rose-600 font-sans font-bold'>NISN Kosong</span>"}</div>
+                </td>
+                <td class="py-2.5 px-2.5 text-center font-semibold text-slate-600 border-r border-slate-100">${stu.jk}</td>
+                ${scoreCells}
+                <td class="py-2.5 px-3 text-center font-extrabold text-slate-900 bg-slate-50/70 border-r border-slate-100">${stu.jumlah}</td>
+                <td class="py-2.5 px-3 text-center font-extrabold text-emerald-700 bg-slate-50/70 border-r border-slate-100">${stu.rataRata.toFixed(2)}</td>
+                <td class="py-2.5 px-3 text-center bg-emerald-50/40">${rankPill}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      const avgCells = visibleSubjects
+        .map((subj) => {
+          const sum = cls.students.reduce((acc, s) => acc + (Number(s.scores[subj]) || 0), 0);
+          return `<td class="py-2.5 px-2.5 text-center border-r border-slate-200">${(sum / cls.students.length).toFixed(1)}</td>`;
+        })
+        .join("");
+
+      const classAvgTotal = (cls.students.reduce((acc, s) => acc + s.jumlah, 0) / cls.students.length).toFixed(1);
+      const classAvgRata = (cls.students.reduce((acc, s) => acc + s.rataRata, 0) / cls.students.length).toFixed(2);
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-2.5 px-3 text-right uppercase text-[11px] border-r border-slate-200">Rata-Rata Kelas ${k} :</td>
+          ${avgCells}
+          <td class="py-2.5 px-3 text-center text-slate-900 border-r border-slate-200">${classAvgTotal}</td>
+          <td class="py-2.5 px-3 text-center text-emerald-800 border-r border-slate-200">${classAvgRata}</td>
+          <td class="py-2.5 px-3 text-center text-[11px] text-slate-500">KKM: ${kkm}</td>
+        </tr>
+      `;
+    }
+
+    function renderSignatureFooter() {
+      const k = appState.selectedKelas;
+      const wali = appState.waliKelas[k] || { nama: `Wali Kelas ${k}`, nip: "NIP. -" };
+      const container = document.getElementById("legger-signature-preview");
+      container.innerHTML = `
+        <div class="text-center sm:text-left sm:pl-6">
+          <div class="text-slate-500">Mengetahui,</div>
+          <div class="font-bold text-slate-800">Kepala Madrasah</div>
+          <div class="h-14"></div>
+          <div class="font-extrabold underline text-slate-900">${appState.settings.kepalaNama}</div>
+          <div class="text-slate-600">${appState.settings.kepalaNip}</div>
+        </div>
+        <div class="text-center sm:text-right sm:pr-6">
+          <div class="text-slate-600">${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}</div>
+          <div class="font-bold text-slate-800">Wali Kelas ${k}</div>
+          <div class="h-14"></div>
+          <div class="font-extrabold underline text-slate-900">${wali.nama}</div>
+          <div class="text-slate-600">${wali.nip}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // IMPORT EXCEL RDM (6 KELAS: I - VI)
+    // =========================================================================
+    function renderImportSixClassesGrid() {
+      const grid = document.getElementById("import-six-classes-grid");
+      grid.innerHTML = ALL_SIX_CLASSES.map((k) => {
+        const cls = appState.leggerData[k];
+        const hasData = cls && cls.students && cls.students.length > 0;
+        return `
+          <div class="p-3.5 rounded-2xl border ${hasData ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-slate-50"} flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">Kelas ${k}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${hasData ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-600"}">
+                ${hasData ? `${cls.students.length} Siswa` : "Kosong"}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="triggerSingleClassUpload('${k}')" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white hover:bg-emerald-700 hover:text-white text-emerald-900 border border-emerald-300 text-[11px] font-bold transition cursor-pointer">
+                Upload Kelas ${k}
+              </button>
+              ${hasData ? `<button type="button" onclick="selectKelas('${k}'); closeModal('upload-modal');" class="py-1.5 px-2.5 rounded-xl bg-emerald-800 text-white text-[11px] font-bold cursor-pointer">Buka</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function triggerSingleClassUpload(kelasTarget) {
+      appState.targetUploadKelas = kelasTarget;
+      const inp = document.getElementById("single-class-file-input");
+      inp.value = "";
+      inp.click();
+    }
+
+    async function handleSingleClassUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      await processUploadedFiles([file], appState.targetUploadKelas);
+      appState.targetUploadKelas = null;
+      event.target.value = "";
+    }
+
+    async function handleExcelUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      await processUploadedFiles(files, null);
+      event.target.value = "";
+    }
+
+    async function processUploadedFiles(files, forcedKelas) {
+      const logBox = document.getElementById("import-log-box");
+      const logList = document.getElementById("import-log-list");
+      logBox.classList.remove("hidden");
+      logList.innerHTML = "";
+
+      for (const file of files) {
+        try {
+          const data = await file.arrayBuffer();
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+          const parsed = parseRdmWorkbook(rows, sheetName, file.name, forcedKelas);
+          if (parsed && parsed.students.length > 0) {
+            appState.leggerData[parsed.kelas] = parsed;
+            applyRankingRuleToClass(appState.leggerData[parsed.kelas]);
+            appState.selectedKelas = parsed.kelas;
+            document.getElementById("class-selector").value = parsed.kelas;
+
+            const li = document.createElement("li");
+            li.className = "text-emerald-800 font-semibold";
+            li.textContent = `✓ ${file.name} → Kelas ${parsed.kelas} (${parsed.students.length} siswa, ${parsed.subjects.length} mapel) berhasil diproses.`;
+            logList.appendChild(li);
+
+            if (!IS_PREVIEW && typeof google !== "undefined" && google.script && google.script.run) {
+              google.script.run.saveLeggerBatch(parsed);
+            }
+          } else {
+            const li = document.createElement("li");
+            li.className = "text-rose-700 font-semibold";
+            li.textContent = `✕ ${file.name} → Format legger RDM tidak terbaca.`;
+            logList.appendChild(li);
+          }
+        } catch (err) {
+          const li = document.createElement("li");
+          li.className = "text-rose-700 font-semibold";
+          li.textContent = `✕ ${file.name} → Error: ${err.message}`;
+          logList.appendChild(li);
+        }
+      }
+
+      renderImportSixClassesGrid();
+      refreshAllUI();
+      showToast("Proses impor file legger RDM selesai!", "success");
+    }
+
+    function parseRdmWorkbook(rows, sheetName, fileName, forcedKelas) {
+      let kelas = forcedKelas || String(sheetName || "").trim().toUpperCase();
+      let semester = appState.settings.semester;
+      let tahunAjaran = appState.settings.tahunAjaran;
+      let madrasah = appState.settings.namaMadrasah;
+
+      for (let r = 0; r < Math.min(6, rows.length); r++) {
+        const row = rows[r] || [];
+        for (let c = 0; c < row.length; c++) {
+          const cell = String(row[c] || "").trim();
+          if (!forcedKelas && cell.toLowerCase().startsWith("kelas") && row[c + 1]) {
+            kelas = String(row[c + 1]).trim().toUpperCase();
+          }
+          if (cell.toLowerCase().startsWith("semester") && row[c + 1]) {
+            semester = String(row[c + 1]).trim();
+          }
+          if (cell.toLowerCase().startsWith("tahun") && row[c + 1]) {
+            tahunAjaran = String(row[c + 1]).trim();
+          }
+          if (cell.toLowerCase().startsWith("madrasah") && row[c + 1]) {
+            madrasah = String(row[c + 1]).trim();
+          }
+        }
+      }
+
+      if (!ALL_SIX_CLASSES.includes(kelas)) {
+        const match = fileName.toUpperCase().match(/\b(VI|IV|V|III|II|I)\b/);
+        kelas = match ? match[1] : "I";
+      }
+
+      let headerRowIdx = -1;
+      let jumlahColIdx = -1;
+      for (let r = 0; r < Math.min(12, rows.length); r++) {
+        const row = rows[r] || [];
+        const jIdx = row.findIndex((val) => String(val || "").trim().toLowerCase() === "jumlah");
+        if (jIdx > 5) {
+          headerRowIdx = r;
+          jumlahColIdx = jIdx;
+          break;
+        }
+      }
+
+      if (headerRowIdx === -1) return null;
+
+      const topHeaders = rows[headerRowIdx] || [];
+      const subHeaders = rows[headerRowIdx + 1] || [];
+      const subjects = [];
+      for (let c = 5; c < jumlahColIdx; c++) {
+        const sub = String(subHeaders[c] || "").trim();
+        const top = String(topHeaders[c] || "").trim();
+        subjects.push(sub || top || `MP${c - 4}`);
+      }
+
+      const students = [];
+      for (let r = headerRowIdx + 2; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const noVal = row[0];
+        const namaVal = String(row[3] || "").trim();
+        if (!namaVal || isNaN(Number(noVal))) continue;
+
+        const scores = {};
+        let total = 0;
+        subjects.forEach((subj, idx) => {
+          const rawScore = Number(row[5 + idx]);
+          const val = isNaN(rawScore) ? 0 : rawScore;
+          scores[subj] = val;
+          total += val;
+        });
+
+        const avg = subjects.length > 0 ? Number((total / subjects.length).toFixed(2)) : 0;
+        students.push({
+          no: Number(noVal),
+          nis: String(row[1] || "").trim(),
+          nisn: String(row[2] || "").trim(),
+          nama: namaVal,
+          jk: String(row[4] || "L").trim().toUpperCase(),
+          scores: scores,
+          jumlah: total,
+          rataRata: avg,
+          peringkat: 0
+        });
+      }
+
+      return { kelas, semester, tahunAjaran, madrasah, subjects, students };
+    }
+
+    // =========================================================================
+    // EKSPOR EXCEL (.XLSX) & CETAK A4
+    // =========================================================================
+    function buildClassWorksheet(cls) {
+      const k = cls.kelas;
+      const wali = appState.waliKelas[k] || { nama: `Wali Kelas ${k}`, nip: "NIP. -" };
+      const kkm = Number(appState.settings.kkm) || 75;
+      const subjCount = cls.subjects.length;
+      const totalCols = 5 + subjCount + 3;
+
+      const aoa = [
+        [`REKAP LEGGER NILAI RAPORT DIGITAL MADRASAH (RDM) — KELAS ${k}`],
+        [`Madrasah: ${appState.settings.namaMadrasah}`, "", "", `Semester: ${cls.semester}`, "", `Tahun Ajaran: ${cls.tahunAjaran}`, "", `KKM: ${kkm}`],
+        [],
+        ["No", "NIS", "NISN", "Nama Lengkap Siswa", "JK", ...cls.subjects, "Jumlah", "Rata-Rata", "Peringkat"]
+      ];
+
+      const sortedStudents = [...cls.students].sort((a, b) => a.no - b.no);
+      const startRowExcel = 5;
+      const endRowExcel = startRowExcel + sortedStudents.length - 1;
+
+      sortedStudents.forEach((stu, idx) => {
+        const rNum = startRowExcel + idx;
+        const firstSubjCol = XLSX.utils.encode_col(5);
+        const lastSubjCol = XLSX.utils.encode_col(5 + subjCount - 1);
+        const jumlahColLetter = XLSX.utils.encode_col(5 + subjCount);
+
+        const rowArr = [
+          stu.no,
+          stu.nis,
+          stu.nisn || "-",
+          stu.nama,
+          stu.jk,
+          ...cls.subjects.map((s) => Number(stu.scores[s]) || 0),
+          { f: `SUM(${firstSubjCol}${rNum}:${lastSubjCol}${rNum})`, v: stu.jumlah },
+          { f: `ROUND(AVERAGE(${firstSubjCol}${rNum}:${lastSubjCol}${rNum}),2)`, v: stu.rataRata },
+          { f: `RANK(${jumlahColLetter}${rNum},$${jumlahColLetter}$${startRowExcel}:$${jumlahColLetter}$${endRowExcel})`, v: stu.peringkat }
+        ];
+        aoa.push(rowArr);
+      });
+
+      const avgRow = ["", "", "", "RATA-RATA KELAS", ""];
+      for (let c = 0; c < subjCount + 2; c++) {
+        const colLetter = XLSX.utils.encode_col(5 + c);
+        avgRow.push({ f: `ROUND(AVERAGE(${colLetter}${startRowExcel}:${colLetter}${endRowExcel}),2)` });
+      }
+      avgRow.push("");
+      aoa.push(avgRow);
+      aoa.push([]);
+
+      const sigLeftCol = 1;
+      const sigRightCol = Math.max(6, totalCols - 3);
+      const rowPlace = new Array(totalCols).fill("");
+      rowPlace[sigRightCol] = `${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}`;
+      aoa.push(rowPlace);
+
+      const rowRole = new Array(totalCols).fill("");
+      rowRole[sigLeftCol] = "Mengetahui, Kepala Madrasah";
+      rowRole[sigRightCol] = `Wali Kelas ${k}`;
+      aoa.push(rowRole);
+
+      aoa.push([]);
+      aoa.push([]);
+
+      const rowNames = new Array(totalCols).fill("");
+      rowNames[sigLeftCol] = appState.settings.kepalaNama;
+      rowNames[sigRightCol] = wali.nama;
+      aoa.push(rowNames);
+
+      const rowNips = new Array(totalCols).fill("");
+      rowNips[sigLeftCol] = appState.settings.kepalaNip;
+      rowNips[sigRightCol] = wali.nip;
+      aoa.push(rowNips);
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [
+        { wch: 5 }, { wch: 10 }, { wch: 14 }, { wch: 30 }, { wch: 5 },
+        ...cls.subjects.map(() => ({ wch: 6.5 })),
+        { wch: 9 }, { wch: 10 }, { wch: 10 }
+      ];
+      return ws;
+    }
+
+    function exportLeggerExcel(mode) {
+      if (typeof XLSX === "undefined") {
+        showToast("Library SheetJS belum siap.", "error");
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      if (mode === "all") {
+        ALL_SIX_CLASSES.forEach((k) => {
+          if (appState.leggerData[k] && appState.leggerData[k].students.length > 0) {
+            XLSX.utils.book_append_sheet(wb, buildClassWorksheet(appState.leggerData[k]), `Kelas_${k}`);
+          }
+        });
+        XLSX.writeFile(wb, `Rekap_Legger_RDM_Semua_Kelas_${appState.settings.tahunAjaran.replace(/\//g, "-")}.xlsx`);
+        showToast("File Excel semua kelas berhasil diunduh!", "success");
+      } else {
+        const k = appState.selectedKelas;
+        const cls = appState.leggerData[k];
+        if (!cls || cls.students.length === 0) {
+          showToast(`Data Kelas ${k} masih kosong.`, "error");
+          return;
+        }
+        XLSX.utils.book_append_sheet(wb, buildClassWorksheet(cls), `Legger_Kelas_${k}`);
+        XLSX.writeFile(wb, `Rekap_Legger_RDM_Kelas_${k}_${appState.settings.tahunAjaran.replace(/\//g, "-")}.xlsx`);
+        showToast(`File Excel Legger Kelas ${k} berhasil diunduh!`, "success");
+      }
+    }
+
+    function printLeggerNative() {
+      const k = appState.selectedKelas;
+      const cls = appState.leggerData[k];
+      if (!cls || !cls.students || cls.students.length === 0) {
+        showToast(`Data Kelas ${k} belum tersedia untuk dicetak.`, "error");
+        return;
+      }
+
+      const wali = appState.waliKelas[k] || { nama: `Wali Kelas ${k}`, nip: "NIP. -" };
+      const kkm = Number(appState.settings.kkm) || 75;
+      const sorted = getFilteredAndSortedStudents(cls);
+      const printArea = document.getElementById("print-area");
+
+      const headerSubjects = cls.subjects.map((s) => `<th style="border:1px solid #1e293b;padding:4px 2px;">${s}</th>`).join("");
+      const bodyRows = sorted
+        .map((stu) => {
+          const scoreCols = cls.subjects
+            .map((subj) => {
+              const v = Number(stu.scores[subj]) || 0;
+              return `<td style="border:1px solid #1e293b;padding:4px 2px;text-align:center;${v < kkm ? "background:#ffe4e6;color:#be123c;font-weight:700;" : ""}">${v}</td>`;
+            })
+            .join("");
+          return `
+            <tr>
+              <td style="border:1px solid #1e293b;padding:4px;text-align:center;">${stu.no}</td>
+              <td style="border:1px solid #1e293b;padding:4px;">${stu.nis}</td>
+              <td style="border:1px solid #1e293b;padding:4px;">${stu.nisn || "-"}</td>
+              <td style="border:1px solid #1e293b;padding:4px;font-weight:600;">${stu.nama}</td>
+              <td style="border:1px solid #1e293b;padding:4px;text-align:center;">${stu.jk}</td>
+              ${scoreCols}
+              <td style="border:1px solid #1e293b;padding:4px;text-align:center;font-weight:700;">${stu.jumlah}</td>
+              <td style="border:1px solid #1e293b;padding:4px;text-align:center;font-weight:700;">${stu.rataRata.toFixed(2)}</td>
+              <td style="border:1px solid #1e293b;padding:4px;text-align:center;font-weight:700;">${stu.peringkat}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      printArea.innerHTML = `
+        <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;padding:12px;">
+          <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+            <div style="font-size:11px;font-weight:700;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
+            <div style="font-size:15px;font-weight:800;">${appState.settings.namaMadrasah}</div>
+            <div style="font-size:10px;">${appState.settings.alamatMadrasah}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:8px;">
+            <span>REKAP LEGGER RDM KELAS ${k}</span>
+            <span>Semester ${cls.semester} • Tahun Ajaran ${cls.tahunAjaran} • KKM: ${kkm}</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:10px;">
+            <thead>
+              <tr style="background:#e2e8f0;">
+                <th style="border:1px solid #1e293b;padding:4px;">No</th>
+                <th style="border:1px solid #1e293b;padding:4px;">NIS</th>
+                <th style="border:1px solid #1e293b;padding:4px;">NISN</th>
+                <th style="border:1px solid #1e293b;padding:4px;text-align:left;">Nama Siswa</th>
+                <th style="border:1px solid #1e293b;padding:4px;">JK</th>
+                ${headerSubjects}
+                <th style="border:1px solid #1e293b;padding:4px;">Jumlah</th>
+                <th style="border:1px solid #1e293b;padding:4px;">Rata2</th>
+                <th style="border:1px solid #1e293b;padding:4px;">Rank</th>
+              </tr>
+            </thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:20px;font-size:11px;padding:0 24px;">
+            <div>
+              <div>Mengetahui,</div>
+              <div style="font-weight:700;">Kepala Madrasah</div>
+              <div style="height:52px;"></div>
+              <div style="font-weight:800;text-decoration:underline;">${appState.settings.kepalaNama}</div>
+              <div>${appState.settings.kepalaNip}</div>
+            </div>
+            <div>
+              <div>${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}</div>
+              <div style="font-weight:700;">Wali Kelas ${k}</div>
+              <div style="height:52px;"></div>
+              <div style="font-weight:800;text-decoration:underline;">${wali.nama}</div>
+              <div>${wali.nip}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      printArea.classList.remove("hidden");
+      window.print();
+      setTimeout(() => printArea.classList.add("hidden"), 400);
+    }
+
+    // =========================================================================
+    // PENGATURAN DATA PEJABAT / TTD & WALI KELAS (6 KELAS)
+    // =========================================================================
+    function renderSettingsForm() {
+      document.getElementById("set-nama-madrasah").value = appState.settings.namaMadrasah;
+      document.getElementById("set-alamat-madrasah").value = appState.settings.alamatMadrasah;
+      document.getElementById("set-tahun-ajaran").value = appState.settings.tahunAjaran;
+      document.getElementById("set-semester").value = appState.settings.semester;
+      document.getElementById("set-kkm").value = appState.settings.kkm;
+      document.getElementById("set-tempat-cetak").value = appState.settings.tempatCetak;
+      document.getElementById("set-tgl-masehi").value = appState.settings.tglMasehi;
+      document.getElementById("set-kepala-nama").value = appState.settings.kepalaNama;
+      document.getElementById("set-kepala-nip").value = appState.settings.kepalaNip;
+
+      const waliGrid = document.getElementById("settings-walikelas-grid");
+      waliGrid.innerHTML = ALL_SIX_CLASSES.map((k) => {
+        const w = appState.waliKelas[k] || { nama: "", nip: "" };
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="text-xs font-extrabold text-emerald-900">Wali Kelas ${k}</div>
+            <input type="text" data-wali-nama="${k}" value="${w.nama}" placeholder="Nama Wali Kelas ${k}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white" />
+            <input type="text" data-wali-nip="${k}" value="${w.nip}" placeholder="NIP Wali Kelas ${k}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("form-settings").addEventListener("submit", function (e) {
+      e.preventDefault();
+      appState.settings.namaMadrasah = document.getElementById("set-nama-madrasah").value.trim();
+      appState.settings.alamatMadrasah = document.getElementById("set-alamat-madrasah").value.trim();
+      appState.settings.tahunAjaran = document.getElementById("set-tahun-ajaran").value.trim();
+      appState.settings.semester = document.getElementById("set-semester").value;
+      appState.settings.kkm = Math.max(0, Math.min(100, Number(document.getElementById("set-kkm").value) || 75));
+      appState.settings.tempatCetak = document.getElementById("set-tempat-cetak").value.trim() || "Banjarmasin";
+      appState.settings.tglMasehi = document.getElementById("set-tgl-masehi").value.trim();
+      appState.settings.kepalaNama = document.getElementById("set-kepala-nama").value.trim();
+      appState.settings.kepalaNip = document.getElementById("set-kepala-nip").value.trim();
+
+      document.querySelectorAll("[data-wali-nama]").forEach((inp) => {
+        const k = inp.getAttribute("data-wali-nama");
+        if (!appState.waliKelas[k]) appState.waliKelas[k] = { nama: "", nip: "" };
+        appState.waliKelas[k].nama = inp.value.trim();
+      });
+
+      document.querySelectorAll("[data-wali-nip]").forEach((inp) => {
+        const k = inp.getAttribute("data-wali-nip");
+        if (!appState.waliKelas[k]) appState.waliKelas[k] = { nama: "", nip: "" };
+        appState.waliKelas[k].nip = inp.value.trim();
+      });
+
+      if (!IS_PREVIEW && typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run.saveSettings(appState.settings, appState.waliKelas);
+      }
+
+      refreshAllUI();
+      closeModal("pejabat-modal");
+      showToast("Data Pejabat, TTD, Tempat, KKM & Wali Kelas berhasil disimpan!", "success");
+    });
+
+    // =========================================================================
+    // PROGRESSIVE WEB APP (PWA) MANIFEST, SERVICE WORKER & INSTALL PROMPT
+    // =========================================================================
+    // DOM BUILDER HELPER (MENCEGAH KONFLIK PARSER HTML DI DALAM SCRIPT)
+    // =========================================================================
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    // =========================================================================
+    // MODAL HELPERS & AUTH ADMIN
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function openPejabatModal() {
+      if (!appState.user) {
+        showToast("Silakan masuk sebagai Admin terlebih dahulu untuk mengatur Data Pejabat & Wali Kelas.", "info");
+        openLoginModal();
+        return;
+      }
+      renderSettingsForm();
+      openModal("pejabat-modal");
+    }
+
+    function openUploadModal() {
+      if (!appState.user) {
+        showToast("Silakan masuk sebagai Admin terlebih dahulu untuk mengunggah file legger.", "info");
+        openLoginModal();
+        return;
+      }
+      renderImportSixClassesGrid();
+      openModal("upload-modal");
+    }
+
+    function openLoginModal() {
+      const badge = document.getElementById("mode-badge");
+      const demoBox = document.getElementById("preview-credentials-box");
+      badge.innerHTML = "";
+      if (IS_PREVIEW) {
+        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-amber-500 animate-pulse"));
+        badge.appendChild(document.createTextNode(" Mode Preview"));
+        demoBox.classList.remove("hidden");
+      } else {
+        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-emerald-500"));
+        badge.appendChild(document.createTextNode(" Mode Produksi GAS"));
+        demoBox.classList.add("hidden");
+      }
+      openModal("login-modal");
+    }
+
+    function fillDemoLogin(user, pass) {
+      document.getElementById("login-username").value = user;
+      document.getElementById("login-password").value = pass;
+    }
+
+    function updateAdminHeaderState() {
+      const btnOpen = document.getElementById("btn-open-login");
+      const btnLogout = document.getElementById("btn-admin-logout");
+      const adminMenuGroup = document.getElementById("admin-menu-group");
+      if (appState.user) {
+        btnOpen.classList.add("hidden");
+        btnLogout.classList.remove("hidden");
+        btnLogout.classList.add("flex");
+        adminMenuGroup.classList.remove("hidden");
+        adminMenuGroup.classList.add("flex");
+      } else {
+        btnOpen.classList.remove("hidden");
+        btnLogout.classList.add("hidden");
+        btnLogout.classList.remove("flex");
+        adminMenuGroup.classList.add("hidden");
+        adminMenuGroup.classList.remove("flex");
+      }
+    }
+
+    function handleLogout() {
+      appState.user = null;
+      updateAdminHeaderState();
+      showToast("Keluar dari mode Admin.", "info");
+    }
+// ... existing code ... -->
+    // =========================================================================
+    // PENGATURAN DATA PEJABAT / TTD & WALI KELAS (6 KELAS)
+    // =========================================================================
+    function createWaliKelasCard(kelasValue, namaValue, nipValue) {
+      const box = el("div", "wali-row-card p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative");
+
+      const topBar = el("div", "flex items-center justify-between gap-2");
+      const kelasLabel = el("label", "text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider", "Kelas yang Diampu:");
+      const btnDel = el("button", "text-xs text-slate-400 hover:text-rose-600 font-bold px-1.5 py-0.5 rounded cursor-pointer", "✕");
+      btnDel.type = "button";
+      btnDel.title = "Hapus baris wali kelas";
+      btnDel.onclick = () => box.remove();
+      topBar.appendChild(kelasLabel);
+      topBar.appendChild(btnDel);
+
+      const selKelas = el("select", "wali-kelas-select w-full px-3 py-1.5 rounded-lg border border-emerald-300 text-xs font-extrabold text-emerald-950 bg-emerald-50/60");
+      ALL_SIX_CLASSES.forEach((clsOpt) => {
+        const opt = el("option", "", "Kelas " + clsOpt);
+        opt.value = clsOpt;
+        if (clsOpt === kelasValue) opt.selected = true;
+        selKelas.appendChild(opt);
+      });
+
+      const inpNama = el("input", "wali-nama-input w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white");
+      inpNama.type = "text";
+      inpNama.value = namaValue || "";
+      inpNama.placeholder = "Nama Lengkap & Gelar Wali Kelas";
+
+      const inpNip = el("input", "wali-nip-input w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white");
+      inpNip.type = "text";
+      inpNip.value = nipValue || "NIP. -";
+      inpNip.placeholder = "NIP. -";
+
+      box.appendChild(topBar);
+      box.appendChild(selKelas);
+      box.appendChild(inpNama);
+      box.appendChild(inpNip);
+      return box;
+    }
+
+    function addWaliKelasRow() {
+      const waliGrid = document.getElementById("settings-walikelas-grid");
+      const usedClasses = Array.from(waliGrid.querySelectorAll(".wali-kelas-select")).map((s) => s.value);
+      const nextClass = ALL_SIX_CLASSES.find((c) => !usedClasses.includes(c)) || "I";
+      waliGrid.appendChild(createWaliKelasCard(nextClass, "", "NIP. -"));
+    }
+
+    function renderSettingsForm() {
+      document.getElementById("set-nama-madrasah").value = appState.settings.namaMadrasah;
+      document.getElementById("set-alamat-madrasah").value = appState.settings.alamatMadrasah;
+      document.getElementById("set-tahun-ajaran").value = appState.settings.tahunAjaran;
+      document.getElementById("set-semester").value = appState.settings.semester;
+      document.getElementById("set-kkm").value = appState.settings.kkm;
+      document.getElementById("set-tempat-cetak").value = appState.settings.tempatCetak;
+      document.getElementById("set-tgl-masehi").value = appState.settings.tglMasehi;
+      document.getElementById("set-kepala-nama").value = appState.settings.kepalaNama;
+      document.getElementById("set-kepala-nip").value = appState.settings.kepalaNip;
+
+      const waliGrid = document.getElementById("settings-walikelas-grid");
+      waliGrid.innerHTML = "";
+      ALL_SIX_CLASSES.forEach((k) => {
+        const w = appState.waliKelas[k] || { nama: "", nip: "NIP. -" };
+        waliGrid.appendChild(createWaliKelasCard(k, w.nama, w.nip));
+      });
+    }
+
+    document.getElementById("form-settings").addEventListener("submit", function (e) {
+      e.preventDefault();
+      appState.settings.namaMadrasah = document.getElementById("set-nama-madrasah").value.trim();
+      appState.settings.alamatMadrasah = document.getElementById("set-alamat-madrasah").value.trim();
+      appState.settings.tahunAjaran = document.getElementById("set-tahun-ajaran").value.trim();
+      appState.settings.semester = document.getElementById("set-semester").value;
+      appState.settings.kkm = Math.max(0, Math.min(100, Number(document.getElementById("set-kkm").value) || 75));
+      appState.settings.tempatCetak = document.getElementById("set-tempat-cetak").value.trim() || "Banjarmasin";
+      appState.settings.tglMasehi = document.getElementById("set-tgl-masehi").value.trim();
+      appState.settings.kepalaNama = document.getElementById("set-kepala-nama").value.trim();
+      appState.settings.kepalaNip = document.getElementById("set-kepala-nip").value.trim();
+
+      document.querySelectorAll(".wali-row-card").forEach((card) => {
+        const k = card.querySelector(".wali-kelas-select").value;
+        const nama = card.querySelector(".wali-nama-input").value.trim();
+        const nip = card.querySelector(".wali-nip-input").value.trim() || "NIP. -";
+        appState.waliKelas[k] = {
+          nama: nama || ("Wali Kelas " + k),
+          nip: nip
+        };
+      });
+
+      if (!IS_PREVIEW && typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run.saveSettings(appState.settings, appState.waliKelas);
+      }
+
+      refreshAllUI();
+      closeModal("pejabat-modal");
+      showToast("Data Pejabat, TTD, Kepala Madrasah & Wali Kelas berhasil disimpan!", "success");
+    });
+
+    // =========================================================================
+    // PROGRESSIVE WEB APP (PWA) MANIFEST, SERVICE WORKER & INSTALL PROMPT
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function setupPwa() {
+      try {
+        const svgIcon = [
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">',
+          '<rect width="512" height="512" rx="112" fill="#024b30"/>',
+          '<rect x="36" y="36" width="440" height="440" rx="88" fill="none" stroke="#fbbf24" stroke-width="14"/>',
+          '<text x="256" y="295" font-family="Arial,sans-serif" font-size="168" font-weight="bold" fill="#ffffff" text-anchor="middle">RDM</text>',
+          '</svg>'
+        ].join('');
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+        const appleIcon = document.getElementById('pwa-apple-icon');
+        if (appleIcon) appleIcon.href = iconUrl;
+
+        const manifestObj = {
+          name: 'Rangking Legger RDM — MIS Nurul Islam',
+          short_name: 'Legger RDM',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f3f6f4',
+          theme_color: '#024b30',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        };
+        const manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) {
+          manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        }
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+          const swCode = [
+            "const CACHE_NAME = 'rdm-legger-v1';",
+            "self.addEventListener('install', (e) => { self.skipWaiting(); });",
+            "self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });",
+            "self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });"
+          ].join('\n');
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const banner = document.getElementById('pwa-install-banner');
+          if (banner) banner.classList.remove('hidden');
+        });
+
+        const btnInstall = document.getElementById('btn-pwa-install');
+        if (btnInstall) {
+          btnInstall.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const banner = document.getElementById('pwa-install-banner');
+            if (banner) banner.classList.add('hidden');
+          });
+        }
+
+        const btnDismiss = document.getElementById('btn-pwa-dismiss');
+        if (btnDismiss) {
+          btnDismiss.addEventListener('click', () => {
+            const banner = document.getElementById('pwa-install-banner');
+            if (banner) banner.classList.add('hidden');
+          });
+        }
+      } catch (err) {
+        console.warn('PWA setup skipped:', err);
+      }
+    }
+
+    window.onload = function () {
+      initApp();
+    };
+  </script>
+</body>
+</html>
