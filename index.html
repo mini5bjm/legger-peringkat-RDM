@@ -83,7 +83,7 @@
       </div>
       <div>
         <p class="text-sm font-bold leading-tight">Instal Aplikasi Legger RDM</p>
-        <p class="text-xs text-emerald-200 mt-0.5">Akses cepat dari Layar Utama HP & Desktop</p>
+        <p class="text-xs text-emerald-200 mt-0.5">Akses cepat dari Layar Utama HP &amp; Desktop</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
@@ -224,12 +224,12 @@
       </button>
 
       <div class="text-center mb-5">
-        <span id="mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 mb-2">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          Mode Preview
+        <span id="mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Database RDM Terhubung
         </span>
         <h2 class="text-xl font-extrabold text-slate-900">Masuk Mode Admin</h2>
-        <p class="text-xs text-slate-500 mt-1">Autentikasi operator RDM untuk sinkronisasi ke Google Sheets.</p>
+        <p class="text-xs text-slate-500 mt-1">Autentikasi operator RDM untuk mengelola &amp; menyinkronkan data madrasah.</p>
       </div>
 
       <form id="login-form" class="space-y-4">
@@ -268,7 +268,13 @@
             </svg>
           </div>
           <div>
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Rangking Legger RDM</h1>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Rangking Legger RDM</h1>
+              <span id="firebase-sync-pill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/70 text-emerald-200 border border-emerald-400/30">
+                <span id="firebase-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="firebase-sync-text">Menyiapkan Database...</span>
+              </span>
+            </div>
             <p class="text-[11px] text-emerald-200/90 leading-tight">Raport Digital Madrasah • Hitung Peringkat Otomatis</p>
           </div>
         </div>
@@ -362,7 +368,7 @@
           <!-- Populasi & Rata-rata -->
           <div class="pt-3 sm:pt-0 sm:pl-4">
             <div class="pl-3 border-l-4 border-emerald-600">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">POPULASI & RATA-RATA</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">POPULASI &amp; RATA-RATA</div>
               <div id="info-populasi" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">18 Siswa • Rata2 79.62</div>
             </div>
           </div>
@@ -378,7 +384,7 @@
             </div>
             <div>
               <h2 class="text-base sm:text-lg font-extrabold tracking-tight">Podium 3 Besar Peringkat Kelas</h2>
-              <p class="text-xs text-emerald-200/85">Berdasarkan jumlah nilai & rata-rata tertinggi</p>
+              <p class="text-xs text-emerald-200/85">Berdasarkan jumlah nilai &amp; rata-rata tertinggi</p>
             </div>
           </div>
         </div>
@@ -433,7 +439,7 @@
         </div>
       </section>
 
-      <!-- 4. FILTER & CONTROL TOOLBAR (6 CONTROLS) -->
+      <!-- 4. FILTER & CONTROL TOOLBAR (5 CONTROLS - TANPA KOTAK KKM LUAR) -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
           <div class="lg:col-span-3">
@@ -444,7 +450,7 @@
           <div class="lg:col-span-2">
             <label for="filter-gender" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">JENIS KELAMIN</label>
             <select id="filter-gender" onchange="renderLeggerTable()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 text-xs font-semibold text-slate-800 outline-none cursor-pointer">
-              <option value="ALL">Semua (L & P)</option>
+              <option value="ALL">Semua (L &amp; P)</option>
               <option value="L">Laki-laki (L)</option>
               <option value="P">Perempuan (P)</option>
             </select>
@@ -490,7 +496,7 @@
           <div class="flex flex-wrap items-center gap-3">
             <button type="button" onclick="openPejabatModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition cursor-pointer" title="Dikelola melalui Menu Admin">
               <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-              <span id="table-ttd-pill">TTD: Irma Sari Yulianti, S.Ag &amp; Tafsirah, S.Pd</span>
+              <span id="table-ttd-pill">TTD: Irma Sari Yulianti, S.Ag &amp; Wali Kelas I</span>
             </button>
 
             <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
@@ -516,17 +522,40 @@
   <!-- Hidden Print Staging Area -->
   <div id="print-area" class="hidden"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     // =========================================================================
-    // KONFIGURASI APLIKASI
-    // UBAH IS_PREVIEW KE false JIKA SUDAH DI-DEPLOY DAN DI-HUBUNGKAN KE GAS BACKEND
+    // KONFIGURASI FIREBASE & APLIKASI
     // =========================================================================
-    const IS_PREVIEW = true;
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD6afqbNJJF7oJCpn66qE4lSq9hy08l65M",
+      authDomain: "legger-peringkat.firebaseapp.com",
+      projectId: "legger-peringkat",
+      storageBucket: "legger-peringkat.firebasestorage.app",
+      messagingSenderId: "1021654086264",
+      appId: "1:1021654086264:web:258b39c4bc30111690f38d"
+    };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "legger-peringkat-rdm";
+    const LOCAL_STORAGE_KEY = "rdm_nurul_islam_state_v2";
     const ALL_SIX_CLASSES = ["I", "II", "III", "IV", "V", "VI"];
     const PAI_SUBJECT_CODES = ["QH", "AA", "FIK", "SKI"];
 
+    let firebaseApp = null;
+    let db = null;
+    let auth = null;
+    let firebaseUser = null;
+    let firebaseUserId = "";
+    let unsubConfig = null;
+    let unsubLegger = null;
+    let isSeedingInitialData = false;
+    let uploadTargetClass = null;
+
     // =========================================================================
-    // DATASET LEGGER RDM REAL (68 SISWA KELAS I - IV MIS NURUL ISLAM)
+    // DATASET LEGGER RDM AWAL (68 SISWA KELAS I - IV MIS NURUL ISLAM)
     // =========================================================================
     const DUMMY_LEGGER_DATA = {
       "I": {
@@ -536,24 +565,24 @@
         madrasah: "MIS NURUL ISLAM",
         subjects: ["QH", "AA", "FIK", "BA", "PP", "BIndo", "MTK", "PJOK", "SBP", "Bing"],
         students: [
-          { no: 1, nis: "260001", nisn: "3209414376", nama: "AHMAD RAFKA MUBARAK", jk: "L", scores: { QH: 91, AA: 82, FIK: 90, BA: 85, PP: 93, BIndo: 83, MTK: 87, PJOK: 84, SBP: 90, Bing: 78 }, jumlah: 863, rataRata: 86.30, peringkat: 4 },
-          { no: 2, nis: "260002", nisn: "3205409563", nama: "AISYAH ALYA", jk: "P", scores: { QH: 89, AA: 88, FIK: 87, BA: 84, PP: 81, BIndo: 87, MTK: 88, PJOK: 80, SBP: 75, Bing: 78 }, jumlah: 837, rataRata: 83.70, peringkat: 6 },
-          { no: 3, nis: "260003", nisn: "3206291148", nama: "AISYAH NUR RAFINA", jk: "P", scores: { QH: 85, AA: 80, FIK: 85, BA: 79, PP: 73, BIndo: 69, MTK: 77, PJOK: 75, SBP: 82, Bing: 73 }, jumlah: 778, rataRata: 77.80, peringkat: 10 },
-          { no: 4, nis: "260004", nisn: "3204860775", nama: "Deniya Apriliyanti", jk: "P", scores: { QH: 91, AA: 84, FIK: 90, BA: 84, PP: 74, BIndo: 67, MTK: 70, PJOK: 70, SBP: 81, Bing: 75 }, jumlah: 786, rataRata: 78.60, peringkat: 8 },
-          { no: 5, nis: "260005", nisn: "3191819561", nama: "Kania Almeera Maritza", jk: "P", scores: { QH: 97, AA: 93, FIK: 92, BA: 90, PP: 95, BIndo: 97, MTK: 87, PJOK: 87, SBP: 97, Bing: 92 }, jumlah: 927, rataRata: 92.70, peringkat: 1 },
-          { no: 6, nis: "260006", nisn: "3207067329", nama: "KINAAN DELVIN", jk: "L", scores: { QH: 86, AA: 93, FIK: 87, BA: 85, PP: 86, BIndo: 77, MTK: 81, PJOK: 86, SBP: 83, Bing: 73 }, jumlah: 837, rataRata: 83.70, peringkat: 6 },
-          { no: 7, nis: "260007", nisn: "", nama: "MUHAMMAD ABDUR RAFIQ", jk: "L", scores: { QH: 70, AA: 82, FIK: 72, BA: 76, PP: 64, BIndo: 57, MTK: 74, PJOK: 65, SBP: 67, Bing: 71 }, jumlah: 698, rataRata: 69.80, peringkat: 17 },
-          { no: 8, nis: "260008", nisn: "3197458891", nama: "MUHAMMAD ALIF HAFIZ", jk: "L", scores: { QH: 90, AA: 87, FIK: 84, BA: 90, PP: 97, BIndo: 94, MTK: 86, PJOK: 73, SBP: 82, Bing: 78 }, jumlah: 861, rataRata: 86.10, peringkat: 5 },
-          { no: 9, nis: "260009", nisn: "3207791991", nama: "MUHAMMAD ALWI", jk: "L", scores: { QH: 74, AA: 81, FIK: 72, BA: 78, PP: 80, BIndo: 69, MTK: 77, PJOK: 71, SBP: 70, Bing: 75 }, jumlah: 747, rataRata: 74.70, peringkat: 13 },
-          { no: 10, nis: "260010", nisn: "3205349610", nama: "MUHAMMAD HASYIQ HABIBULLAH", jk: "L", scores: { QH: 92, AA: 90, FIK: 90, BA: 90, PP: 93, BIndo: 96, MTK: 97, PJOK: 72, SBP: 86, Bing: 81 }, jumlah: 887, rataRata: 88.70, peringkat: 3 },
-          { no: 11, nis: "260011", nisn: "3198937172", nama: "MUHAMMAD HILAL FIRDAUS", jk: "L", scores: { QH: 71, AA: 80, FIK: 73, BA: 81, PP: 70, BIndo: 76, MTK: 80, PJOK: 74, SBP: 70, Bing: 72 }, jumlah: 747, rataRata: 74.70, peringkat: 13 },
-          { no: 12, nis: "260012", nisn: "3196707849", nama: "MUHAMMAD LUTHFI", jk: "L", scores: { QH: 93, AA: 91, FIK: 90, BA: 95, PP: 87, BIndo: 91, MTK: 91, PJOK: 88, SBP: 92, Bing: 77 }, jumlah: 895, rataRata: 89.50, peringkat: 2 },
-          { no: 13, nis: "250007", nisn: "3187109964", nama: "MUHAMMAD YUSUP", jk: "L", scores: { QH: 81, AA: 82, FIK: 71, BA: 84, PP: 86, BIndo: 80, MTK: 86, PJOK: 71, SBP: 72, Bing: 73 }, jumlah: 786, rataRata: 78.60, peringkat: 8 },
-          { no: 14, nis: "260013", nisn: "3209912396", nama: "NAJMI NUR KARIMA", jk: "P", scores: { QH: 75, AA: 81, FIK: 84, BA: 85, PP: 61, BIndo: 63, MTK: 63, PJOK: 73, SBP: 69, Bing: 71 }, jumlah: 725, rataRata: 72.50, peringkat: 16 },
-          { no: 15, nis: "260014", nisn: "3197022271", nama: "NUR SABELLA", jk: "P", scores: { QH: 82, AA: 80, FIK: 75, BA: 85, PP: 78, BIndo: 63, MTK: 70, PJOK: 72, SBP: 72, Bing: 74 }, jumlah: 751, rataRata: 75.10, peringkat: 12 },
-          { no: 16, nis: "260015", nisn: "3195395922", nama: "NURAHAYU AGUSTINA", jk: "P", scores: { QH: 73, AA: 78, FIK: 72, BA: 79, PP: 58, BIndo: 62, MTK: 54, PJOK: 73, SBP: 68, Bing: 70 }, jumlah: 687, rataRata: 68.70, peringkat: 18 },
-          { no: 17, nis: "260016", nisn: "3192036489", nama: "RAFLY NUR AHMAD", jk: "L", scores: { QH: 78, AA: 80, FIK: 84, BA: 85, PP: 70, BIndo: 69, MTK: 79, PJOK: 79, SBP: 79, Bing: 74 }, jumlah: 777, rataRata: 77.70, peringkat: 11 },
-          { no: 18, nis: "260017", nisn: "3190332908", nama: "Siti Nabila Maulana", jk: "P", scores: { QH: 81, AA: 83, FIK: 75, BA: 82, PP: 73, BIndo: 60, MTK: 71, PJOK: 72, SBP: 75, Bing: 71 }, jumlah: 743, rataRata: 74.30, peringkat: 15 }
+          { no: 1, nis: "260001", nisn: "3209414376", nama: "AHMAD RAFKA MUBARAK", jk: "L", scores: { QH: 91, AA: 82, FIK: 90, BA: 85, PP: 93, BIndo: 83, MTK: 87, PJOK: 84, SBP: 90, Bing: 78 }, jumlah: 863, rataRata: 86.30 },
+          { no: 2, nis: "260002", nisn: "3205409563", nama: "AISYAH ALYA", jk: "P", scores: { QH: 89, AA: 88, FIK: 87, BA: 84, PP: 81, BIndo: 87, MTK: 88, PJOK: 80, SBP: 75, Bing: 78 }, jumlah: 837, rataRata: 83.70 },
+          { no: 3, nis: "260003", nisn: "3206291148", nama: "AISYAH NUR RAFINA", jk: "P", scores: { QH: 85, AA: 80, FIK: 85, BA: 79, PP: 73, BIndo: 69, MTK: 77, PJOK: 75, SBP: 82, Bing: 73 }, jumlah: 778, rataRata: 77.80 },
+          { no: 4, nis: "260004", nisn: "3204860775", nama: "Deniya Apriliyanti", jk: "P", scores: { QH: 91, AA: 84, FIK: 90, BA: 84, PP: 74, BIndo: 67, MTK: 70, PJOK: 70, SBP: 81, Bing: 75 }, jumlah: 786, rataRata: 78.60 },
+          { no: 5, nis: "260005", nisn: "3191819561", nama: "Kania Almeera Maritza", jk: "P", scores: { QH: 97, AA: 93, FIK: 92, BA: 90, PP: 95, BIndo: 97, MTK: 87, PJOK: 87, SBP: 97, Bing: 92 }, jumlah: 927, rataRata: 92.70 },
+          { no: 6, nis: "260006", nisn: "3207067329", nama: "KINAAN DELVIN", jk: "L", scores: { QH: 86, AA: 93, FIK: 87, BA: 85, PP: 86, BIndo: 77, MTK: 81, PJOK: 86, SBP: 83, Bing: 73 }, jumlah: 837, rataRata: 83.70 },
+          { no: 7, nis: "260007", nisn: "", nama: "MUHAMMAD ABDUR RAFIQ", jk: "L", scores: { QH: 70, AA: 82, FIK: 72, BA: 76, PP: 64, BIndo: 57, MTK: 74, PJOK: 65, SBP: 67, Bing: 71 }, jumlah: 698, rataRata: 69.80 },
+          { no: 8, nis: "260008", nisn: "3197458891", nama: "MUHAMMAD ALIF HAFIZ", jk: "L", scores: { QH: 90, AA: 87, FIK: 84, BA: 90, PP: 97, BIndo: 94, MTK: 86, PJOK: 73, SBP: 82, Bing: 78 }, jumlah: 861, rataRata: 86.10 },
+          { no: 9, nis: "260009", nisn: "3207791991", nama: "MUHAMMAD ALWI", jk: "L", scores: { QH: 74, AA: 81, FIK: 72, BA: 78, PP: 80, BIndo: 69, MTK: 77, PJOK: 71, SBP: 70, Bing: 75 }, jumlah: 747, rataRata: 74.70 },
+          { no: 10, nis: "260010", nisn: "3205349610", nama: "MUHAMMAD HASYIQ HABIBULLAH", jk: "L", scores: { QH: 92, AA: 90, FIK: 90, BA: 90, PP: 93, BIndo: 96, MTK: 97, PJOK: 72, SBP: 86, Bing: 81 }, jumlah: 887, rataRata: 88.70 },
+          { no: 11, nis: "260011", nisn: "3198937172", nama: "MUHAMMAD HILAL FIRDAUS", jk: "L", scores: { QH: 71, AA: 80, FIK: 73, BA: 81, PP: 70, BIndo: 76, MTK: 80, PJOK: 74, SBP: 70, Bing: 72 }, jumlah: 747, rataRata: 74.70 },
+          { no: 12, nis: "260012", nisn: "3196707849", nama: "MUHAMMAD LUTHFI", jk: "L", scores: { QH: 93, AA: 91, FIK: 90, BA: 95, PP: 87, BIndo: 91, MTK: 91, PJOK: 88, SBP: 92, Bing: 77 }, jumlah: 895, rataRata: 89.50 },
+          { no: 13, nis: "250007", nisn: "3187109964", nama: "MUHAMMAD YUSUP", jk: "L", scores: { QH: 81, AA: 82, FIK: 71, BA: 84, PP: 86, BIndo: 80, MTK: 86, PJOK: 71, SBP: 72, Bing: 73 }, jumlah: 786, rataRata: 78.60 },
+          { no: 14, nis: "260013", nisn: "3209912396", nama: "NAJMI NUR KARIMA", jk: "P", scores: { QH: 75, AA: 81, FIK: 84, BA: 85, PP: 61, BIndo: 63, MTK: 63, PJOK: 73, SBP: 69, Bing: 71 }, jumlah: 725, rataRata: 72.50 },
+          { no: 15, nis: "260014", nisn: "3197022271", nama: "NUR SABELLA", jk: "P", scores: { QH: 82, AA: 80, FIK: 75, BA: 85, PP: 78, BIndo: 63, MTK: 70, PJOK: 72, SBP: 72, Bing: 74 }, jumlah: 751, rataRata: 75.10 },
+          { no: 16, nis: "260015", nisn: "3195395922", nama: "NURAHAYU AGUSTINA", jk: "P", scores: { QH: 73, AA: 78, FIK: 72, BA: 79, PP: 58, BIndo: 62, MTK: 54, PJOK: 73, SBP: 68, Bing: 70 }, jumlah: 687, rataRata: 68.70 },
+          { no: 17, nis: "260016", nisn: "3192036489", nama: "RAFLY NUR AHMAD", jk: "L", scores: { QH: 78, AA: 80, FIK: 84, BA: 85, PP: 70, BIndo: 69, MTK: 79, PJOK: 79, SBP: 79, Bing: 74 }, jumlah: 777, rataRata: 77.70 },
+          { no: 18, nis: "260017", nisn: "3190332908", nama: "Siti Nabila Maulana", jk: "P", scores: { QH: 81, AA: 83, FIK: 75, BA: 82, PP: 73, BIndo: 60, MTK: 71, PJOK: 72, SBP: 75, Bing: 71 }, jumlah: 743, rataRata: 74.30 }
         ]
       },
       "II": {
@@ -563,20 +592,20 @@
         madrasah: "MIS NURUL ISLAM",
         subjects: ["QH", "AA", "FIK", "BA", "PP", "BIndo", "MTK", "PJOK", "SBP", "Bing"],
         students: [
-          { no: 1, nis: "250009", nisn: "3151838866", nama: "ADELIA FARANISA", jk: "P", scores: { QH: 95, AA: 95, FIK: 94, BA: 90, PP: 98, BIndo: 96, MTK: 94, PJOK: 94, SBP: 95, Bing: 94 }, jumlah: 945, rataRata: 94.50, peringkat: 1 },
-          { no: 2, nis: "240002", nisn: "3187708733", nama: "AHMAD HASYIM ANSARI", jk: "L", scores: { QH: 84, AA: 73, FIK: 77, BA: 79, PP: 67, BIndo: 75, MTK: 72, PJOK: 85, SBP: 81, Bing: 71 }, jumlah: 764, rataRata: 76.40, peringkat: 12 },
-          { no: 3, nis: "250011", nisn: "3185770468", nama: "AMALIA HUSNA NADIA", jk: "P", scores: { QH: 91, AA: 94, FIK: 94, BA: 90, PP: 89, BIndo: 89, MTK: 88, PJOK: 88, SBP: 93, Bing: 81 }, jumlah: 897, rataRata: 89.70, peringkat: 4 },
-          { no: 4, nis: "250013", nisn: "3190036859", nama: "BAZILA AZARIA SUSANTO", jk: "P", scores: { QH: 92, AA: 89, FIK: 88, BA: 87, PP: 89, BIndo: 88, MTK: 95, PJOK: 92, SBP: 93, Bing: 85 }, jumlah: 898, rataRata: 89.80, peringkat: 3 },
-          { no: 5, nis: "250014", nisn: "3185982128", nama: "GUSTI CAHYA REGITA", jk: "P", scores: { QH: 79, AA: 79, FIK: 71, BA: 78, PP: 74, BIndo: 76, MTK: 76, PJOK: 86, SBP: 83, Bing: 72 }, jumlah: 774, rataRata: 77.40, peringkat: 11 },
-          { no: 6, nis: "250008", nisn: "3186689309", nama: "MUHAMMAD ABYAN SHAKEEL", jk: "L", scores: { QH: 85, AA: 89, FIK: 76, BA: 85, PP: 83, BIndo: 76, MTK: 89, PJOK: 89, SBP: 91, Bing: 78 }, jumlah: 841, rataRata: 84.10, peringkat: 6 },
-          { no: 7, nis: "250012", nisn: "3194191142", nama: "MUHAMMAD AL-FARIZKY RAHMATULLAH", jk: "L", scores: { QH: 76, AA: 73, FIK: 71, BA: 76, PP: 69, BIndo: 73, MTK: 67, PJOK: 76, SBP: 84, Bing: 74 }, jumlah: 739, rataRata: 73.90, peringkat: 13 },
-          { no: 8, nis: "250004", nisn: "3186948424", nama: "MUHAMMAD AZKA AZHARI", jk: "L", scores: { QH: 90, AA: 83, FIK: 89, BA: 85, PP: 75, BIndo: 85, MTK: 74, PJOK: 84, SBP: 81, Bing: 76 }, jumlah: 822, rataRata: 82.20, peringkat: 8 },
-          { no: 9, nis: "250010", nisn: "3192245323", nama: "MUHAMMAD HUSEIN", jk: "L", scores: { QH: 76, AA: 84, FIK: 85, BA: 78, PP: 76, BIndo: 80, MTK: 78, PJOK: 91, SBP: 84, Bing: 74 }, jumlah: 806, rataRata: 80.60, peringkat: 9 },
-          { no: 10, nis: "250001", nisn: "3183825772", nama: "MUHAMMAD ROOFIIF MUSYAFFA", jk: "L", scores: { QH: 94, AA: 82, FIK: 89, BA: 89, PP: 89, BIndo: 85, MTK: 80, PJOK: 91, SBP: 84, Bing: 78 }, jumlah: 861, rataRata: 86.10, peringkat: 5 },
-          { no: 11, nis: "250015", nisn: "3188633421", nama: "MUHAMMAD ZUNA SAPUTRA", jk: "L", scores: { QH: 80, AA: 74, FIK: 71, BA: 78, PP: 73, BIndo: 70, MTK: 65, PJOK: 75, SBP: 78, Bing: 72 }, jumlah: 736, rataRata: 73.60, peringkat: 14 },
-          { no: 12, nis: "250005", nisn: "3180402086", nama: "NADHIFA ZAHIDAH", jk: "P", scores: { QH: 95, AA: 95, FIK: 96, BA: 89, PP: 83, BIndo: 92, MTK: 86, PJOK: 95, SBP: 87, Bing: 83 }, jumlah: 901, rataRata: 90.10, peringkat: 2 },
-          { no: 13, nis: "250006", nisn: "3191767196", nama: "NOOR AMIRA", jk: "P", scores: { QH: 77, AA: 81, FIK: 80, BA: 82, PP: 83, BIndo: 79, MTK: 71, PJOK: 89, SBP: 82, Bing: 79 }, jumlah: 803, rataRata: 80.30, peringkat: 10 },
-          { no: 14, nis: "250003", nisn: "3198441567", nama: "SYAFIRA AZKADINA AZZAHRA", jk: "P", scores: { QH: 82, AA: 89, FIK: 94, BA: 87, PP: 75, BIndo: 77, MTK: 73, PJOK: 84, SBP: 84, Bing: 80 }, jumlah: 825, rataRata: 82.50, peringkat: 7 }
+          { no: 1, nis: "250009", nisn: "3151838866", nama: "ADELIA FARANISA", jk: "P", scores: { QH: 95, AA: 95, FIK: 94, BA: 90, PP: 98, BIndo: 96, MTK: 94, PJOK: 94, SBP: 95, Bing: 94 }, jumlah: 945, rataRata: 94.50 },
+          { no: 2, nis: "240002", nisn: "3187708733", nama: "AHMAD HASYIM ANSARI", jk: "L", scores: { QH: 84, AA: 73, FIK: 77, BA: 79, PP: 67, BIndo: 75, MTK: 72, PJOK: 85, SBP: 81, Bing: 71 }, jumlah: 764, rataRata: 76.40 },
+          { no: 3, nis: "250011", nisn: "3185770468", nama: "AMALIA HUSNA NADIA", jk: "P", scores: { QH: 91, AA: 94, FIK: 94, BA: 90, PP: 89, BIndo: 89, MTK: 88, PJOK: 88, SBP: 93, Bing: 81 }, jumlah: 897, rataRata: 89.70 },
+          { no: 4, nis: "250013", nisn: "3190036859", nama: "BAZILA AZARIA SUSANTO", jk: "P", scores: { QH: 92, AA: 89, FIK: 88, BA: 87, PP: 89, BIndo: 88, MTK: 95, PJOK: 92, SBP: 93, Bing: 85 }, jumlah: 898, rataRata: 89.80 },
+          { no: 5, nis: "250014", nisn: "3185982128", nama: "GUSTI CAHYA REGITA", jk: "P", scores: { QH: 79, AA: 79, FIK: 71, BA: 78, PP: 74, BIndo: 76, MTK: 76, PJOK: 86, SBP: 83, Bing: 72 }, jumlah: 774, rataRata: 77.40 },
+          { no: 6, nis: "250008", nisn: "3186689309", nama: "MUHAMMAD ABYAN SHAKEEL", jk: "L", scores: { QH: 85, AA: 89, FIK: 76, BA: 85, PP: 83, BIndo: 76, MTK: 89, PJOK: 89, SBP: 91, Bing: 78 }, jumlah: 841, rataRata: 84.10 },
+          { no: 7, nis: "250012", nisn: "3194191142", nama: "MUHAMMAD AL-FARIZKY RAHMATULLAH", jk: "L", scores: { QH: 76, AA: 73, FIK: 71, BA: 76, PP: 69, BIndo: 73, MTK: 67, PJOK: 76, SBP: 84, Bing: 74 }, jumlah: 739, rataRata: 73.90 },
+          { no: 8, nis: "250004", nisn: "3186948424", nama: "MUHAMMAD AZKA AZHARI", jk: "L", scores: { QH: 90, AA: 83, FIK: 89, BA: 85, PP: 75, BIndo: 85, MTK: 74, PJOK: 84, SBP: 81, Bing: 76 }, jumlah: 822, rataRata: 82.20 },
+          { no: 9, nis: "250010", nisn: "3192245323", nama: "MUHAMMAD HUSEIN", jk: "L", scores: { QH: 76, AA: 84, FIK: 85, BA: 78, PP: 76, BIndo: 80, MTK: 78, PJOK: 91, SBP: 84, Bing: 74 }, jumlah: 806, rataRata: 80.60 },
+          { no: 10, nis: "250001", nisn: "3183825772", nama: "MUHAMMAD ROOFIIF MUSYAFFA", jk: "L", scores: { QH: 94, AA: 82, FIK: 89, BA: 89, PP: 89, BIndo: 85, MTK: 80, PJOK: 91, SBP: 84, Bing: 78 }, jumlah: 861, rataRata: 86.10 },
+          { no: 11, nis: "250015", nisn: "3188633421", nama: "MUHAMMAD ZUNA SAPUTRA", jk: "L", scores: { QH: 80, AA: 74, FIK: 71, BA: 78, PP: 73, BIndo: 70, MTK: 65, PJOK: 75, SBP: 78, Bing: 72 }, jumlah: 736, rataRata: 73.60 },
+          { no: 12, nis: "250005", nisn: "3180402086", nama: "NADHIFA ZAHIDAH", jk: "P", scores: { QH: 95, AA: 95, FIK: 96, BA: 89, PP: 83, BIndo: 92, MTK: 86, PJOK: 95, SBP: 87, Bing: 83 }, jumlah: 901, rataRata: 90.10 },
+          { no: 13, nis: "250006", nisn: "3191767196", nama: "NOOR AMIRA", jk: "P", scores: { QH: 77, AA: 81, FIK: 80, BA: 82, PP: 83, BIndo: 79, MTK: 71, PJOK: 89, SBP: 82, Bing: 79 }, jumlah: 803, rataRata: 80.30 },
+          { no: 14, nis: "250003", nisn: "3198441567", nama: "SYAFIRA AZKADINA AZZAHRA", jk: "P", scores: { QH: 82, AA: 89, FIK: 94, BA: 87, PP: 75, BIndo: 77, MTK: 73, PJOK: 84, SBP: 84, Bing: 80 }, jumlah: 825, rataRata: 82.50 }
         ]
       },
       "III": {
@@ -586,20 +615,20 @@
         madrasah: "MIS NURUL ISLAM",
         subjects: ["QH", "AA", "FIK", "SKI", "BA", "PP", "BIndo", "MTK", "IPAS", "PJOK", "SBP", "Bing", "BTA"],
         students: [
-          { no: 1, nis: "240004", nisn: "3174774555", nama: "GUSTI AMELIA PUTRI", jk: "P", scores: { QH: 77, AA: 87, FIK: 74, SKI: 75, BA: 84, PP: 84, BIndo: 80, MTK: 77, IPAS: 81, PJOK: 84, SBP: 84, Bing: 72, BTA: 79 }, jumlah: 1038, rataRata: 79.85, peringkat: 12 },
-          { no: 2, nis: "240005", nisn: "3181809059", nama: "LUQYANA KHALWA", jk: "P", scores: { QH: 78, AA: 77, FIK: 76, SKI: 77, BA: 84, PP: 85, BIndo: 75, MTK: 73, IPAS: 77, PJOK: 82, SBP: 74, Bing: 73, BTA: 84 }, jumlah: 1015, rataRata: 78.08, peringkat: 13 },
-          { no: 3, nis: "240006", nisn: "3179146260", nama: "MUHAMMAD ABDA ALFATTAH", jk: "L", scores: { QH: 97, AA: 95, FIK: 92, SKI: 96, BA: 90, PP: 99, BIndo: 89, MTK: 95, IPAS: 85, PJOK: 88, SBP: 91, Bing: 84, BTA: 99 }, jumlah: 1200, rataRata: 92.31, peringkat: 1 },
-          { no: 4, nis: "240007", nisn: "3177301387", nama: "MUHAMMAD AHZA DANISH", jk: "L", scores: { QH: 77, AA: 73, FIK: 71, SKI: 74, BA: 78, PP: 76, BIndo: 74, MTK: 61, IPAS: 72, PJOK: 79, SBP: 71, Bing: 70, BTA: 76 }, jumlah: 952, rataRata: 73.23, peringkat: 14 },
-          { no: 5, nis: "240008", nisn: "3180577211", nama: "MUHAMMAD AL FATIH", jk: "L", scores: { QH: 81, AA: 77, FIK: 79, SKI: 81, BA: 84, PP: 88, BIndo: 83, MTK: 80, IPAS: 88, PJOK: 85, SBP: 91, Bing: 85, BTA: 84 }, jumlah: 1086, rataRata: 83.54, peringkat: 7 },
-          { no: 6, nis: "240009", nisn: "3186563916", nama: "MUHAMMAD INSAN KAMIL", jk: "L", scores: { QH: 83, AA: 76, FIK: 87, SKI: 87, BA: 85, PP: 87, BIndo: 77, MTK: 69, IPAS: 83, PJOK: 84, SBP: 77, Bing: 74, BTA: 85 }, jumlah: 1054, rataRata: 81.08, peringkat: 9 },
-          { no: 7, nis: "240010", nisn: "3170539674", nama: "MUHAMMAD KEVIN LUTHFI", jk: "L", scores: { QH: 94, AA: 95, FIK: 85, SKI: 89, BA: 84, PP: 95, BIndo: 93, MTK: 89, IPAS: 91, PJOK: 84, SBP: 94, Bing: 85, BTA: 85 }, jumlah: 1163, rataRata: 89.46, peringkat: 2 },
-          { no: 8, nis: "250017", nisn: "0143806074", nama: "MUHAMMAD SALMAN AIDIL", jk: "L", scores: { QH: 91, AA: 87, FIK: 84, SKI: 86, BA: 85, PP: 94, BIndo: 87, MTK: 81, IPAS: 92, PJOK: 82, SBP: 93, Bing: 82, BTA: 84 }, jumlah: 1128, rataRata: 86.77, peringkat: 5 },
-          { no: 9, nis: "240011", nisn: "3181228505", nama: "NUR KHADIZAH AGUSTINA", jk: "P", scores: { QH: 93, AA: 87, FIK: 92, SKI: 87, BA: 88, PP: 89, BIndo: 82, MTK: 77, IPAS: 86, PJOK: 88, SBP: 79, Bing: 84, BTA: 82 }, jumlah: 1114, rataRata: 85.69, peringkat: 6 },
-          { no: 10, nis: "240012", nisn: "3188977185", nama: "NUSAIBAH IZZATI IRDINA", jk: "P", scores: { QH: 88, AA: 83, FIK: 82, SKI: 83, BA: 84, PP: 83, BIndo: 75, MTK: 64, IPAS: 86, PJOK: 84, SBP: 76, Bing: 72, BTA: 81 }, jumlah: 1041, rataRata: 80.08, peringkat: 11 },
-          { no: 11, nis: "240013", nisn: "3183089198", nama: "RANIA PUTRI NURHAMIDI", jk: "P", scores: { QH: 86, AA: 85, FIK: 89, SKI: 97, BA: 88, PP: 93, BIndo: 85, MTK: 80, IPAS: 95, PJOK: 87, SBP: 85, Bing: 70, BTA: 90 }, jumlah: 1130, rataRata: 86.92, peringkat: 4 },
-          { no: 12, nis: "240014", nisn: "3170307492", nama: "RISKA AZIZAH", jk: "P", scores: { QH: 81, AA: 78, FIK: 78, SKI: 83, BA: 85, PP: 87, BIndo: 75, MTK: 83, IPAS: 83, PJOK: 84, SBP: 74, Bing: 70, BTA: 84 }, jumlah: 1045, rataRata: 80.38, peringkat: 10 },
-          { no: 13, nis: "240015", nisn: "3184084782", nama: "RIZQITHA FEBBY ANSYARI", jk: "P", scores: { QH: 86, AA: 87, FIK: 88, SKI: 84, BA: 84, PP: 89, BIndo: 81, MTK: 79, IPAS: 88, PJOK: 79, SBP: 84, Bing: 74, BTA: 82 }, jumlah: 1085, rataRata: 83.46, peringkat: 8 },
-          { no: 14, nis: "250019", nisn: "3175736126", nama: "YASMINE NUR ZHAFIRA", jk: "P", scores: { QH: 90, AA: 88, FIK: 87, SKI: 88, BA: 87, PP: 98, BIndo: 90, MTK: 82, IPAS: 92, PJOK: 88, SBP: 95, Bing: 78, BTA: 90 }, jumlah: 1153, rataRata: 88.69, peringkat: 3 }
+          { no: 1, nis: "240004", nisn: "3174774555", nama: "GUSTI AMELIA PUTRI", jk: "P", scores: { QH: 77, AA: 87, FIK: 74, SKI: 75, BA: 84, PP: 84, BIndo: 80, MTK: 77, IPAS: 81, PJOK: 84, SBP: 84, Bing: 72, BTA: 79 }, jumlah: 1038, rataRata: 79.85 },
+          { no: 2, nis: "240005", nisn: "3181809059", nama: "LUQYANA KHALWA", jk: "P", scores: { QH: 78, AA: 77, FIK: 76, SKI: 77, BA: 84, PP: 85, BIndo: 75, MTK: 73, IPAS: 77, PJOK: 82, SBP: 74, Bing: 73, BTA: 84 }, jumlah: 1015, rataRata: 78.08 },
+          { no: 3, nis: "240006", nisn: "3179146260", nama: "MUHAMMAD ABDA ALFATTAH", jk: "L", scores: { QH: 97, AA: 95, FIK: 92, SKI: 96, BA: 90, PP: 99, BIndo: 89, MTK: 95, IPAS: 85, PJOK: 88, SBP: 91, Bing: 84, BTA: 99 }, jumlah: 1200, rataRata: 92.31 },
+          { no: 4, nis: "240007", nisn: "3177301387", nama: "MUHAMMAD AHZA DANISH", jk: "L", scores: { QH: 77, AA: 73, FIK: 71, SKI: 74, BA: 78, PP: 76, BIndo: 74, MTK: 61, IPAS: 72, PJOK: 79, SBP: 71, Bing: 70, BTA: 76 }, jumlah: 952, rataRata: 73.23 },
+          { no: 5, nis: "240008", nisn: "3180577211", nama: "MUHAMMAD AL FATIH", jk: "L", scores: { QH: 81, AA: 77, FIK: 79, SKI: 81, BA: 84, PP: 88, BIndo: 83, MTK: 80, IPAS: 88, PJOK: 85, SBP: 91, Bing: 85, BTA: 84 }, jumlah: 1086, rataRata: 83.54 },
+          { no: 6, nis: "240009", nisn: "3186563916", nama: "MUHAMMAD INSAN KAMIL", jk: "L", scores: { QH: 83, AA: 76, FIK: 87, SKI: 87, BA: 85, PP: 87, BIndo: 77, MTK: 69, IPAS: 83, PJOK: 84, SBP: 77, Bing: 74, BTA: 85 }, jumlah: 1054, rataRata: 81.08 },
+          { no: 7, nis: "240010", nisn: "3170539674", nama: "MUHAMMAD KEVIN LUTHFI", jk: "L", scores: { QH: 94, AA: 95, FIK: 85, SKI: 89, BA: 84, PP: 95, BIndo: 93, MTK: 89, IPAS: 91, PJOK: 84, SBP: 94, Bing: 85, BTA: 85 }, jumlah: 1163, rataRata: 89.46 },
+          { no: 8, nis: "250017", nisn: "0143806074", nama: "MUHAMMAD SALMAN AIDIL", jk: "L", scores: { QH: 91, AA: 87, FIK: 84, SKI: 86, BA: 85, PP: 94, BIndo: 87, MTK: 81, IPAS: 92, PJOK: 82, SBP: 93, Bing: 82, BTA: 84 }, jumlah: 1128, rataRata: 86.77 },
+          { no: 9, nis: "240011", nisn: "3181228505", nama: "NUR KHADIZAH AGUSTINA", jk: "P", scores: { QH: 93, AA: 87, FIK: 92, SKI: 87, BA: 88, PP: 89, BIndo: 82, MTK: 77, IPAS: 86, PJOK: 88, SBP: 79, Bing: 84, BTA: 82 }, jumlah: 1114, rataRata: 85.69 },
+          { no: 10, nis: "240012", nisn: "3188977185", nama: "NUSAIBAH IZZATI IRDINA", jk: "P", scores: { QH: 88, AA: 83, FIK: 82, SKI: 83, BA: 84, PP: 83, BIndo: 75, MTK: 64, IPAS: 86, PJOK: 84, SBP: 76, Bing: 72, BTA: 81 }, jumlah: 1041, rataRata: 80.08 },
+          { no: 11, nis: "240013", nisn: "3183089198", nama: "RANIA PUTRI NURHAMIDI", jk: "P", scores: { QH: 86, AA: 85, FIK: 89, SKI: 97, BA: 88, PP: 93, BIndo: 85, MTK: 80, IPAS: 95, PJOK: 87, SBP: 85, Bing: 70, BTA: 90 }, jumlah: 1130, rataRata: 86.92 },
+          { no: 12, nis: "240014", nisn: "3170307492", nama: "RISKA AZIZAH", jk: "P", scores: { QH: 81, AA: 78, FIK: 78, SKI: 83, BA: 85, PP: 87, BIndo: 75, MTK: 83, IPAS: 83, PJOK: 84, SBP: 74, Bing: 70, BTA: 84 }, jumlah: 1045, rataRata: 80.38 },
+          { no: 13, nis: "240015", nisn: "3184084782", nama: "RIZQITHA FEBBY ANSYARI", jk: "P", scores: { QH: 86, AA: 87, FIK: 88, SKI: 84, BA: 84, PP: 89, BIndo: 81, MTK: 79, IPAS: 88, PJOK: 79, SBP: 84, Bing: 74, BTA: 82 }, jumlah: 1085, rataRata: 83.46 },
+          { no: 14, nis: "250019", nisn: "3175736126", nama: "YASMINE NUR ZHAFIRA", jk: "P", scores: { QH: 90, AA: 88, FIK: 87, SKI: 88, BA: 87, PP: 98, BIndo: 90, MTK: 82, IPAS: 92, PJOK: 88, SBP: 95, Bing: 78, BTA: 90 }, jumlah: 1153, rataRata: 88.69 }
         ]
       },
       "IV": {
@@ -609,84 +638,356 @@
         madrasah: "MIS NURUL ISLAM",
         subjects: ["QH", "AA", "FIK", "SKI", "BA", "PP", "BIndo", "MTK", "IPAS", "PJOK", "SBP", "Bing", "BTA"],
         students: [
-          { no: 1, nis: "230001", nisn: "3178264916", nama: "ADIRA AZZAHRA", jk: "P", scores: { QH: 78, AA: 79, FIK: 82, SKI: 81, BA: 76, PP: 74, BIndo: 77, MTK: 85, IPAS: 74, PJOK: 79, SBP: 77, Bing: 75, BTA: 81 }, jumlah: 1018, rataRata: 78.31, peringkat: 16 },
-          { no: 2, nis: "250016", nisn: "3163560728", nama: "AHMAD AYYAS", jk: "L", scores: { QH: 74, AA: 76, FIK: 83, SKI: 75, BA: 76, PP: 75, BIndo: 76, MTK: 76, IPAS: 75, PJOK: 76, SBP: 75, Bing: 78, BTA: 76 }, jumlah: 991, rataRata: 76.23, peringkat: 19 },
-          { no: 3, nis: "230002", nisn: "3164655411", nama: "AHMAD NABIL PRATAMA", jk: "L", scores: { QH: 84, AA: 83, FIK: 85, SKI: 87, BA: 81, PP: 87, BIndo: 87, MTK: 87, IPAS: 86, PJOK: 79, SBP: 86, Bing: 73, BTA: 82 }, jumlah: 1087, rataRata: 83.62, peringkat: 11 },
-          { no: 4, nis: "230003", nisn: "3167672192", nama: "ALIFYA", jk: "P", scores: { QH: 79, AA: 83, FIK: 80, SKI: 87, BA: 81, PP: 80, BIndo: 84, MTK: 92, IPAS: 82, PJOK: 81, SBP: 83, Bing: 81, BTA: 81 }, jumlah: 1074, rataRata: 82.62, peringkat: 12 },
-          { no: 5, nis: "230004", nisn: "3168071300", nama: "ANIRA MAULIDATUNNISA", jk: "P", scores: { QH: 92, AA: 92, FIK: 93, SKI: 94, BA: 85, PP: 97, BIndo: 96, MTK: 98, IPAS: 88, PJOK: 91, SBP: 93, Bing: 84, BTA: 98 }, jumlah: 1201, rataRata: 92.38, peringkat: 2 },
-          { no: 6, nis: "230005", nisn: "3170072330", nama: "AQILA MISHA SHAFANA", jk: "P", scores: { QH: 79, AA: 81, FIK: 81, SKI: 81, BA: 79, PP: 83, BIndo: 84, MTK: 77, IPAS: 84, PJOK: 78, SBP: 84, Bing: 72, BTA: 78 }, jumlah: 1041, rataRata: 80.08, peringkat: 15 },
-          { no: 7, nis: "230006", nisn: "3172239899", nama: "ATSILA ADIESKA RAMADHANI", jk: "P", scores: { QH: 85, AA: 87, FIK: 90, SKI: 87, BA: 76, PP: 92, BIndo: 97, MTK: 92, IPAS: 90, PJOK: 76, SBP: 92, Bing: 81, BTA: 79 }, jumlah: 1124, rataRata: 86.46, peringkat: 7 },
-          { no: 8, nis: "260018", nisn: "3165356367", nama: "AZKAYRA HASNA NELIDA", jk: "P", scores: { QH: 83, AA: 91, FIK: 90, SKI: 84, BA: 76, PP: 90, BIndo: 88, MTK: 84, IPAS: 90, PJOK: 76, SBP: 86, Bing: 72, BTA: 82 }, jumlah: 1092, rataRata: 84.00, peringkat: 10 },
-          { no: 9, nis: "250018", nisn: "3168105336", nama: "Ahmad Faisal", jk: "L", scores: { QH: 75, AA: 74, FIK: 72, SKI: 76, BA: 76, PP: 73, BIndo: 74, MTK: 72, IPAS: 74, PJOK: 76, SBP: 75, Bing: 70, BTA: 79 }, jumlah: 966, rataRata: 74.31, peringkat: 20 },
-          { no: 10, nis: "230008", nisn: "3178359528", nama: "FATIMAH ADIBAH", jk: "P", scores: { QH: 75, AA: 77, FIK: 78, SKI: 75, BA: 76, PP: 81, BIndo: 83, MTK: 75, IPAS: 83, PJOK: 76, SBP: 79, Bing: 75, BTA: 76 }, jumlah: 1009, rataRata: 77.62, peringkat: 18 },
-          { no: 11, nis: "230009", nisn: "3174655042", nama: "KAYLA WENNY ISMAIL", jk: "P", scores: { QH: 85, AA: 95, FIK: 89, SKI: 88, BA: 86, PP: 94, BIndo: 93, MTK: 99, IPAS: 88, PJOK: 86, SBP: 91, Bing: 86, BTA: 84 }, jumlah: 1164, rataRata: 89.54, peringkat: 3 },
-          { no: 12, nis: "230010", nisn: "3150491602", nama: "MOZZA NUR FAIHANAH", jk: "P", scores: { QH: 82, AA: 90, FIK: 84, SKI: 88, BA: 81, PP: 90, BIndo: 90, MTK: 95, IPAS: 90, PJOK: 82, SBP: 92, Bing: 84, BTA: 85 }, jumlah: 1133, rataRata: 87.15, peringkat: 6 },
-          { no: 13, nis: "230025", nisn: "3165201532", nama: "MUHAMMAD ARKADINATA", jk: "L", scores: { QH: 75, AA: 74, FIK: 79, SKI: 81, BA: 76, PP: 78, BIndo: 79, MTK: 74, IPAS: 78, PJOK: 76, SBP: 81, Bing: 72, BTA: 78 }, jumlah: 1001, rataRata: 77.00, peringkat: 19 },
-          { no: 14, nis: "230012", nisn: "3170859713", nama: "MUHAMMAD HASYIS KHOIRULLAH", jk: "L", scores: { QH: 80, AA: 86, FIK: 86, SKI: 86, BA: 85, PP: 81, BIndo: 85, MTK: 85, IPAS: 82, PJOK: 84, SBP: 88, Bing: 77, BTA: 89 }, jumlah: 1094, rataRata: 84.15, peringkat: 9 },
-          { no: 15, nis: "230013", nisn: "3174241553", nama: "MUHAMMAD KAMIL", jk: "L", scores: { QH: 96, AA: 93, FIK: 98, SKI: 98, BA: 93, PP: 96, BIndo: 94, MTK: 97, IPAS: 98, PJOK: 97, SBP: 93, Bing: 89, BTA: 90 }, jumlah: 1232, rataRata: 94.77, peringkat: 1 },
-          { no: 16, nis: "220015", nisn: "3151213130", nama: "MUHAMMAD NOR KHOLIK", jk: "L", scores: { QH: 70, AA: 73, FIK: 72, SKI: 73, BA: 76, PP: 69, BIndo: 70, MTK: 73, IPAS: 70, PJOK: 76, SBP: 72, Bing: 70, BTA: 76 }, jumlah: 940, rataRata: 72.31, peringkat: 22 },
-          { no: 17, nis: "230014", nisn: "3150181229", nama: "MUHAMMAD RASYID", jk: "L", scores: { QH: 72, AA: 75, FIK: 72, SKI: 75, BA: 76, PP: 73, BIndo: 76, MTK: 73, IPAS: 75, PJOK: 76, SBP: 75, Bing: 70, BTA: 78 }, jumlah: 966, rataRata: 74.31, peringkat: 20 },
-          { no: 18, nis: "230018", nisn: "3162512763", nama: "NADILA SEPTIANA PUTRI", jk: "P", scores: { QH: 83, AA: 87, FIK: 77, SKI: 86, BA: 85, PP: 91, BIndo: 88, MTK: 87, IPAS: 89, PJOK: 84, SBP: 94, Bing: 82, BTA: 85 }, jumlah: 1118, rataRata: 86.00, peringkat: 8 },
-          { no: 19, nis: "230019", nisn: "3178018630", nama: "NIDA RIZKIA", jk: "P", scores: { QH: 80, AA: 76, FIK: 79, SKI: 82, BA: 78, PP: 76, BIndo: 75, MTK: 79, IPAS: 75, PJOK: 78, SBP: 81, Bing: 75, BTA: 76 }, jumlah: 1010, rataRata: 77.69, peringkat: 17 },
-          { no: 20, nis: "230020", nisn: "3160164405", nama: "NOOR SYIFA KAMILA", jk: "P", scores: { QH: 86, AA: 89, FIK: 85, SKI: 87, BA: 85, PP: 88, BIndo: 92, MTK: 93, IPAS: 88, PJOK: 84, SBP: 95, Bing: 82, BTA: 85 }, jumlah: 1139, rataRata: 87.62, peringkat: 5 },
-          { no: 21, nis: "230021", nisn: "3169471718", nama: "NUR AINI", jk: "L", scores: { QH: 84, AA: 88, FIK: 83, SKI: 84, BA: 76, PP: 81, BIndo: 82, MTK: 79, IPAS: 80, PJOK: 76, SBP: 85, Bing: 71, BTA: 81 }, jumlah: 1050, rataRata: 80.77, peringkat: 13 },
-          { no: 22, nis: "230024", nisn: "3163919070", nama: "RIHANNA RAINA PUTRI", jk: "P", scores: { QH: 91, AA: 94, FIK: 87, SKI: 93, BA: 77, PP: 98, BIndo: 95, MTK: 92, IPAS: 95, PJOK: 80, SBP: 94, Bing: 79, BTA: 85 }, jumlah: 1160, rataRata: 89.23, peringkat: 4 }
+          { no: 1, nis: "230001", nisn: "3178264916", nama: "ADIRA AZZAHRA", jk: "P", scores: { QH: 78, AA: 79, FIK: 82, SKI: 81, BA: 76, PP: 74, BIndo: 77, MTK: 85, IPAS: 74, PJOK: 79, SBP: 77, Bing: 75, BTA: 81 }, jumlah: 1018, rataRata: 78.31 },
+          { no: 2, nis: "250016", nisn: "3163560728", nama: "AHMAD AYYAS", jk: "L", scores: { QH: 74, AA: 76, FIK: 83, SKI: 75, BA: 76, PP: 75, BIndo: 76, MTK: 76, IPAS: 75, PJOK: 76, SBP: 75, Bing: 78, BTA: 76 }, jumlah: 991, rataRata: 76.23 },
+          { no: 3, nis: "230002", nisn: "3164655411", nama: "AHMAD NABIL PRATAMA", jk: "L", scores: { QH: 84, AA: 83, FIK: 85, SKI: 87, BA: 81, PP: 87, BIndo: 87, MTK: 87, IPAS: 86, PJOK: 79, SBP: 86, Bing: 73, BTA: 82 }, jumlah: 1087, rataRata: 83.62 },
+          { no: 4, nis: "230003", nisn: "3167672192", nama: "ALIFYA", jk: "P", scores: { QH: 79, AA: 83, FIK: 80, SKI: 87, BA: 81, PP: 80, BIndo: 84, MTK: 92, IPAS: 82, PJOK: 81, SBP: 83, Bing: 81, BTA: 81 }, jumlah: 1074, rataRata: 82.62 },
+          { no: 5, nis: "230004", nisn: "3168071300", nama: "ANIRA MAULIDATUNNISA", jk: "P", scores: { QH: 92, AA: 92, FIK: 93, SKI: 94, BA: 85, PP: 97, BIndo: 96, MTK: 98, IPAS: 88, PJOK: 91, SBP: 93, Bing: 84, BTA: 98 }, jumlah: 1201, rataRata: 92.38 },
+          { no: 6, nis: "230005", nisn: "3170072330", nama: "AQILA MISHA SHAFANA", jk: "P", scores: { QH: 79, AA: 81, FIK: 81, SKI: 81, BA: 79, PP: 83, BIndo: 84, MTK: 77, IPAS: 84, PJOK: 78, SBP: 84, Bing: 72, BTA: 78 }, jumlah: 1041, rataRata: 80.08 },
+          { no: 7, nis: "230006", nisn: "3172239899", nama: "ATSILA ADIESKA RAMADHANI", jk: "P", scores: { QH: 85, AA: 87, FIK: 90, SKI: 87, BA: 76, PP: 92, BIndo: 97, MTK: 92, IPAS: 90, PJOK: 76, SBP: 92, Bing: 81, BTA: 79 }, jumlah: 1124, rataRata: 86.46 },
+          { no: 8, nis: "260018", nisn: "3165356367", nama: "AZKAYRA HASNA NELIDA", jk: "P", scores: { QH: 83, AA: 91, FIK: 90, SKI: 84, BA: 76, PP: 90, BIndo: 88, MTK: 84, IPAS: 90, PJOK: 76, SBP: 86, Bing: 72, BTA: 82 }, jumlah: 1092, rataRata: 84.00 },
+          { no: 9, nis: "250018", nisn: "3168105336", nama: "Ahmad Faisal", jk: "L", scores: { QH: 75, AA: 74, FIK: 72, SKI: 76, BA: 76, PP: 73, BIndo: 74, MTK: 72, IPAS: 74, PJOK: 76, SBP: 75, Bing: 70, BTA: 79 }, jumlah: 966, rataRata: 74.31 },
+          { no: 10, nis: "230008", nisn: "3178359528", nama: "FATIMAH ADIBAH", jk: "P", scores: { QH: 75, AA: 77, FIK: 78, SKI: 75, BA: 76, PP: 81, BIndo: 83, MTK: 75, IPAS: 83, PJOK: 76, SBP: 79, Bing: 75, BTA: 76 }, jumlah: 1009, rataRata: 77.62 },
+          { no: 11, nis: "230009", nisn: "3174655042", nama: "KAYLA WENNY ISMAIL", jk: "P", scores: { QH: 85, AA: 95, FIK: 89, SKI: 88, BA: 86, PP: 94, BIndo: 93, MTK: 99, IPAS: 88, PJOK: 86, SBP: 91, Bing: 86, BTA: 84 }, jumlah: 1164, rataRata: 89.54 },
+          { no: 12, nis: "230010", nisn: "3150491602", nama: "MOZZA NUR FAIHANAH", jk: "P", scores: { QH: 82, AA: 90, FIK: 84, SKI: 88, BA: 81, PP: 90, BIndo: 90, MTK: 95, IPAS: 90, PJOK: 82, SBP: 92, Bing: 84, BTA: 85 }, jumlah: 1133, rataRata: 87.15 },
+          { no: 13, nis: "230025", nisn: "3165201532", nama: "MUHAMMAD ARKADINATA", jk: "L", scores: { QH: 75, AA: 74, FIK: 79, SKI: 81, BA: 76, PP: 78, BIndo: 79, MTK: 74, IPAS: 78, PJOK: 76, SBP: 81, Bing: 72, BTA: 78 }, jumlah: 1001, rataRata: 77.00 },
+          { no: 14, nis: "230012", nisn: "3170859713", nama: "MUHAMMAD HASYIS KHOIRULLAH", jk: "L", scores: { QH: 80, AA: 86, FIK: 86, SKI: 86, BA: 85, PP: 81, BIndo: 85, MTK: 85, IPAS: 82, PJOK: 84, SBP: 88, Bing: 77, BTA: 89 }, jumlah: 1094, rataRata: 84.15 },
+          { no: 15, nis: "230013", nisn: "3174241553", nama: "MUHAMMAD KAMIL", jk: "L", scores: { QH: 96, AA: 93, FIK: 98, SKI: 98, BA: 93, PP: 96, BIndo: 94, MTK: 97, IPAS: 98, PJOK: 97, SBP: 93, Bing: 89, BTA: 90 }, jumlah: 1232, rataRata: 94.77 },
+          { no: 16, nis: "220015", nisn: "3151213130", nama: "MUHAMMAD NOR KHOLIK", jk: "L", scores: { QH: 70, AA: 73, FIK: 72, SKI: 73, BA: 76, PP: 69, BIndo: 70, MTK: 73, IPAS: 70, PJOK: 76, SBP: 72, Bing: 70, BTA: 76 }, jumlah: 940, rataRata: 72.31 },
+          { no: 17, nis: "230014", nisn: "3150181229", nama: "MUHAMMAD RASYID", jk: "L", scores: { QH: 72, AA: 75, FIK: 72, SKI: 75, BA: 76, PP: 73, BIndo: 76, MTK: 73, IPAS: 75, PJOK: 76, SBP: 75, Bing: 70, BTA: 78 }, jumlah: 966, rataRata: 74.31 },
+          { no: 18, nis: "230018", nisn: "3162512763", nama: "NADILA SEPTIANA PUTRI", jk: "P", scores: { QH: 83, AA: 87, FIK: 77, SKI: 86, BA: 85, PP: 91, BIndo: 88, MTK: 87, IPAS: 89, PJOK: 84, SBP: 94, Bing: 82, BTA: 85 }, jumlah: 1118, rataRata: 86.00 },
+          { no: 19, nis: "230019", nisn: "3178018630", nama: "NIDA RIZKIA", jk: "P", scores: { QH: 80, AA: 76, FIK: 79, SKI: 82, BA: 78, PP: 76, BIndo: 75, MTK: 79, IPAS: 75, PJOK: 78, SBP: 81, Bing: 75, BTA: 76 }, jumlah: 1010, rataRata: 77.69 },
+          { no: 20, nis: "230020", nisn: "3160164405", nama: "NOOR SYIFA KAMILA", jk: "P", scores: { QH: 86, AA: 89, FIK: 85, SKI: 87, BA: 85, PP: 88, BIndo: 92, MTK: 93, IPAS: 88, PJOK: 84, SBP: 95, Bing: 82, BTA: 85 }, jumlah: 1139, rataRata: 87.62 },
+          { no: 21, nis: "230021", nisn: "3169471718", nama: "NUR AINI", jk: "L", scores: { QH: 84, AA: 88, FIK: 83, SKI: 84, BA: 76, PP: 81, BIndo: 82, MTK: 79, IPAS: 80, PJOK: 76, SBP: 85, Bing: 71, BTA: 81 }, jumlah: 1050, rataRata: 80.77 },
+          { no: 22, nis: "230024", nisn: "3163919070", nama: "RIHANNA RAINA PUTRI", jk: "P", scores: { QH: 91, AA: 94, FIK: 87, SKI: 93, BA: 77, PP: 98, BIndo: 95, MTK: 92, IPAS: 95, PJOK: 80, SBP: 94, Bing: 79, BTA: 85 }, jumlah: 1160, rataRata: 89.23 }
         ]
       }
     };
 
     // =========================================================================
-    // STATE APLIKASI GLOBAL
+    // APPLICATION STATE
     // =========================================================================
     const appState = {
       user: null,
       selectedKelas: "I",
-      targetUploadKelas: null,
       tieRule: "standard",
-      leggerData: {},
       settings: {
         namaMadrasah: "MIS NURUL ISLAM",
-        alamatMadrasah: "Jalan A. Yani Km.5 RT.01 No.32 Banjarmasin 70249 Telp. (0511) 3275466 • e-mail : nurulislamkm5@yahoo.com",
+        alamatMadrasah: "Jalan A. Yani Km.5 RT.01 No.32 Banjarmasin 70249 Telp. (0511) 3275466",
         tahunAjaran: "2026/2027",
         semester: "Ganjil",
         kkm: 75,
         tempatCetak: "Banjarmasin",
+        tglMasehi: "19 Desember 2026",
         kepalaNama: "Irma Sari Yulianti, S.Ag",
-        kepalaNip: "NIP. 19710727 199203 2001",
-        tglMasehi: "19 Desember 2026"
+        kepalaNip: "NIP. 19710727 199203 2001"
       },
       waliKelas: {
         "I": { nama: "Tafsirah, S.Pd", nip: "NIP. -" },
-        "II": { nama: "Wali Kelas II, S.Pd.I", nip: "NIP. -" },
-        "III": { nama: "Wali Kelas III, S.Pd", nip: "NIP. -" },
-        "IV": { nama: "Wali Kelas IV, S.Pd", nip: "NIP. -" },
-        "V": { nama: "Wali Kelas V, S.Pd", nip: "NIP. -" },
-        "VI": { nama: "Wali Kelas VI, S.Pd", nip: "NIP. -" }
-      }
+        "II": { nama: "Siti Aminah, S.Pd.I", nip: "NIP. -" },
+        "III": { nama: "Ahmad Fauzi, S.Pd", nip: "NIP. -" },
+        "IV": { nama: "Norhayati, S.Pd.I", nip: "NIP. -" },
+        "V": { nama: "Muhammad Rizki, S.Pd", nip: "NIP. -" },
+        "VI": { nama: "Rahmawati, S.Pd.I", nip: "NIP. -" }
+      },
+      leggerData: {}
     };
 
     // =========================================================================
-    // KALKULASI OTOMATIS JUMLAH, RATA-RATA & ATURAN NILAI SERI
+    // DOM BUILDER & TOAST HELPERS
     // =========================================================================
-    function applyRankingRuleToClass(cls) {
-      if (!cls || !Array.isArray(cls.students)) return;
-      const rule = appState.tieRule || "standard";
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
 
-      cls.students.forEach((stu) => {
-        let total = 0;
-        cls.subjects.forEach((subj) => {
-          total += Number(stu.scores[subj]) || 0;
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const colors = {
+        success: "bg-emerald-900 border-emerald-500 text-white",
+        error: "bg-rose-900 border-rose-500 text-white",
+        info: "bg-slate-900 border-slate-600 text-white"
+      };
+      const toast = el("div", `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`);
+      toast.appendChild(el("span", "", message));
+      const closeBtn = el("button", "text-white/70 hover:text-white font-bold cursor-pointer", "✕");
+      closeBtn.type = "button";
+      closeBtn.onclick = () => toast.remove();
+      toast.appendChild(closeBtn);
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 4000);
+    }
+
+    // =========================================================================
+    // LOCAL STORAGE PERSISTENCE (BACKUP & HYBRID SYNC)
+    // =========================================================================
+    function saveStateToLocal() {
+      try {
+        const payload = {
+          settings: appState.settings,
+          waliKelas: appState.waliKelas,
+          leggerData: appState.leggerData
+        };
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage quota issues
+      }
+    }
+
+    function loadStateFromLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed.settings) appState.settings = { ...appState.settings, ...parsed.settings };
+        if (parsed.waliKelas) appState.waliKelas = { ...appState.waliKelas, ...parsed.waliKelas };
+        if (parsed.leggerData && Object.keys(parsed.leggerData).length > 0) {
+          appState.leggerData = parsed.leggerData;
+          return true;
+        }
+      } catch (e) {
+        // Ignore corrupt JSON
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // FIREBASE AUTHENTICATION & FIRESTORE REAL-TIME SYNC
+    // =========================================================================
+    function updateSyncBadge(status, labelText) {
+      const dot = document.getElementById("firebase-sync-dot");
+      const text = document.getElementById("firebase-sync-text");
+      if (!dot || !text) return;
+      text.textContent = labelText;
+      if (status === "online") {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+      } else if (status === "error") {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
+      } else {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse";
+      }
+    }
+
+    async function initFirebaseAndAuth() {
+      try {
+        const firebaseConfig =
+          typeof __firebase_config !== "undefined" && __firebase_config
+            ? JSON.parse(__firebase_config)
+            : DEFAULT_FIREBASE_CONFIG;
+
+        firebaseApp = initializeApp(firebaseConfig);
+        db = getFirestore(firebaseApp);
+        auth = getAuth(firebaseApp);
+
+        let cred;
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          cred = await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          cred = await signInAnonymously(auth);
+        }
+
+        firebaseUser = cred.user;
+        firebaseUserId = auth.currentUser?.uid || firebaseUser?.uid || crypto.randomUUID();
+        updateSyncBadge("online", `Firebase: ${firebaseConfig.projectId}`);
+        return firebaseUser;
+      } catch (err) {
+        console.warn("Firebase Auth fallback to local:", err);
+        updateSyncBadge("error", "Cek Auth Firebase (Lokal Aktif)");
+        showToast("Gagal auth Firebase: pastikan Anonymous Sign-in sudah diaktifkan di Firebase Console.", "error");
+        return null;
+      }
+    }
+
+    async function saveSettingsToFirestore(settingsObj, waliKelasMap, silent = false) {
+      saveStateToLocal();
+
+      // Jika berjalan di Google Apps Script WebApp, sinkronkan juga ke Google Sheets
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run.saveSettings(settingsObj, waliKelasMap);
+      }
+
+      if (!db || !firebaseUser) {
+        if (!silent) showToast("Data Pejabat & Wali Kelas berhasil disimpan!", "success");
+        return;
+      }
+
+      try {
+        const settingsDocRef = doc(db, "artifacts", appId, "public", "data", "rdm_config", "settings");
+        await setDoc(settingsDocRef, {
+          ...settingsObj,
+          updatedBy: firebaseUserId,
+          updatedAt: serverTimestamp()
         });
-        stu.jumlah = total;
-        stu.rataRata = cls.subjects.length > 0 ? Number((total / cls.subjects.length).toFixed(2)) : 0;
+
+        const waliDocRef = doc(db, "artifacts", appId, "public", "data", "rdm_config", "wali_kelas");
+        await setDoc(waliDocRef, {
+          waliKelasMap: waliKelasMap,
+          updatedBy: firebaseUserId,
+          updatedAt: serverTimestamp()
+        });
+
+        if (!silent) {
+          showToast("Data Pejabat & Wali Kelas tersimpan ke Firebase!", "success");
+        }
+      } catch (err) {
+        console.warn("Firebase save settings fallback:", err);
+        if (!silent) {
+          showToast("Data Pejabat & Wali Kelas tersimpan (Lokal).", "success");
+        }
+      }
+    }
+
+    async function saveLeggerClassToFirestore(classPayload) {
+      saveStateToLocal();
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run.saveLeggerBatch(classPayload);
+      }
+
+      if (!db || !firebaseUser) return;
+      try {
+        const k = String(classPayload.kelas).trim();
+        const classDocRef = doc(db, "artifacts", appId, "public", "data", "rdm_legger", k);
+        await setDoc(classDocRef, {
+          kelas: k,
+          semester: classPayload.semester || appState.settings.semester,
+          tahunAjaran: classPayload.tahunAjaran || appState.settings.tahunAjaran,
+          madrasah: classPayload.madrasah || appState.settings.namaMadrasah,
+          subjects: Array.isArray(classPayload.subjects) ? classPayload.subjects : [],
+          studentsJson: JSON.stringify(classPayload.students || []),
+          studentCount: (classPayload.students || []).length,
+          updatedBy: firebaseUserId,
+          updatedAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("Firebase save legger fallback:", err);
+      }
+    }
+
+    async function seedInitialLeggerToFirestore() {
+      if (!db || !firebaseUser || isSeedingInitialData) return;
+      isSeedingInitialData = true;
+      try {
+        const keys = Object.keys(DUMMY_LEGGER_DATA);
+        for (const k of keys) {
+          await saveLeggerClassToFirestore(DUMMY_LEGGER_DATA[k]);
+        }
+      } finally {
+        isSeedingInitialData = false;
+      }
+    }
+
+    function startFirestoreListeners() {
+      if (!db || !firebaseUser) return;
+
+      const configColRef = collection(db, "artifacts", appId, "public", "data", "rdm_config");
+      unsubConfig = onSnapshot(
+        configColRef,
+        async (snapshot) => {
+          if (snapshot.empty) {
+            await saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
+            return;
+          }
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (docSnap.id === "settings") {
+              const { updatedAt, updatedBy, ...cleanSettings } = data;
+              appState.settings = { ...appState.settings, ...cleanSettings };
+            } else if (docSnap.id === "wali_kelas" && data.waliKelasMap) {
+              appState.waliKelas = { ...appState.waliKelas, ...data.waliKelasMap };
+            }
+          });
+          saveStateToLocal();
+          refreshAllUI();
+        },
+        (error) => {
+          console.warn("Firestore config listener warning:", error);
+        }
+      );
+
+      const leggerColRef = collection(db, "artifacts", appId, "public", "data", "rdm_legger");
+      unsubLegger = onSnapshot(
+        leggerColRef,
+        async (snapshot) => {
+          if (snapshot.empty) {
+            await seedInitialLeggerToFirestore();
+            return;
+          }
+          const syncedData = {};
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            const k = String(d.kelas || docSnap.id).trim();
+            let studentsArr = [];
+            try {
+              studentsArr = typeof d.studentsJson === "string" ? JSON.parse(d.studentsJson) : (d.students || []);
+            } catch (e) {
+              studentsArr = [];
+            }
+            syncedData[k] = {
+              kelas: k,
+              semester: d.semester || appState.settings.semester,
+              tahunAjaran: d.tahunAjaran || appState.settings.tahunAjaran,
+              madrasah: d.madrasah || appState.settings.namaMadrasah,
+              subjects: Array.isArray(d.subjects) ? d.subjects : [],
+              students: studentsArr
+            };
+          });
+          appState.leggerData = syncedData;
+          applyRankingRuleAllClasses();
+          saveStateToLocal();
+          refreshAllUI();
+          const uploadModal = document.getElementById("upload-modal");
+          if (uploadModal && !uploadModal.classList.contains("hidden")) {
+            renderImportSixClassesGrid();
+          }
+        },
+        (error) => {
+          console.warn("Firestore legger listener warning:", error);
+        }
+      );
+    }
+
+    // =========================================================================
+    // RANKING ENGINE & DATA HELPERS
+    // =========================================================================
+    function getClassObj(kelas = appState.selectedKelas) {
+      return appState.leggerData[kelas] || {
+        kelas: kelas,
+        semester: appState.settings.semester,
+        tahunAjaran: appState.settings.tahunAjaran,
+        madrasah: appState.settings.namaMadrasah,
+        subjects: [],
+        students: []
+      };
+    }
+
+    function computeRanksForClass(classObj) {
+      if (!classObj || !Array.isArray(classObj.students)) return;
+      const students = classObj.students;
+      const subjCount = classObj.subjects.length || 1;
+
+      students.forEach((s) => {
+        let total = 0;
+        classObj.subjects.forEach((sub) => {
+          total += Number(s.scores?.[sub] || 0);
+        });
+        s.jumlah = total;
+        s.rataRata = Number((total / subjCount).toFixed(2));
       });
 
-      const sorted = [...cls.students].sort((a, b) => b.jumlah - a.jumlah || a.no - b.no);
+      const sorted = [...students].sort((a, b) => b.jumlah - a.jumlah || a.nama.localeCompare(b.nama));
       sorted.forEach((stu, idx) => {
-        if (rule === "sequential") {
+        if (appState.tieRule === "sequential") {
           stu.peringkat = idx + 1;
         } else {
-          if (idx > 0 && stu.jumlah === sorted[idx - 1].jumlah) {
+          if (idx === 0) {
+            stu.peringkat = 1;
+          } else if (stu.jumlah === sorted[idx - 1].jumlah) {
             stu.peringkat = sorted[idx - 1].peringkat;
           } else {
             stu.peringkat = idx + 1;
@@ -697,35 +998,28 @@
 
     function applyRankingRuleAllClasses() {
       Object.keys(appState.leggerData).forEach((k) => {
-        applyRankingRuleToClass(appState.leggerData[k]);
+        computeRanksForClass(appState.leggerData[k]);
       });
     }
 
     function onTieRuleChange() {
-      appState.tieRule = document.getElementById("tie-rule-select").value;
+      const sel = document.getElementById("tie-rule-select");
+      appState.tieRule = sel ? sel.value : "standard";
       applyRankingRuleAllClasses();
       refreshAllUI();
-    }
-
-    // =========================================================================
-    // DOM BUILDER HELPER
-    // =========================================================================
-    function el(tag, className, text) {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (text !== undefined && text !== null) node.textContent = String(text);
-      return node;
     }
 
     // =========================================================================
     // MODAL HELPERS & AUTH ADMIN
     // =========================================================================
     function openModal(id) {
-      document.getElementById(id).classList.remove("hidden");
+      const m = document.getElementById(id);
+      if (m) m.classList.remove("hidden");
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
+      const m = document.getElementById(id);
+      if (m) m.classList.add("hidden");
     }
 
     function openPejabatModal() {
@@ -750,16 +1044,10 @@
 
     function openLoginModal() {
       const badge = document.getElementById("mode-badge");
-      const demoBox = document.getElementById("preview-credentials-box");
-      badge.innerHTML = "";
-      if (IS_PREVIEW) {
-        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-amber-500 animate-pulse"));
-        badge.appendChild(document.createTextNode(" Mode Preview"));
-        demoBox.classList.remove("hidden");
-      } else {
-        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-emerald-500"));
-        badge.appendChild(document.createTextNode(" Mode Produksi GAS"));
-        demoBox.classList.add("hidden");
+      if (badge) {
+        badge.innerHTML = "";
+        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"));
+        badge.appendChild(document.createTextNode(firebaseUser ? " Firebase Cloud Aktif" : " Database Lokal / GAS Aktif"));
       }
       openModal("login-modal");
     }
@@ -773,6 +1061,8 @@
       const btnOpen = document.getElementById("btn-open-login");
       const btnLogout = document.getElementById("btn-admin-logout");
       const adminMenuGroup = document.getElementById("admin-menu-group");
+      if (!btnOpen || !btnLogout || !adminMenuGroup) return;
+
       if (appState.user) {
         btnOpen.classList.add("hidden");
         btnLogout.classList.remove("hidden");
@@ -794,7 +1084,7 @@
       showToast("Keluar dari mode Admin.", "info");
     }
 
-    document.getElementById("login-form").addEventListener("submit", function (e) {
+    document.getElementById("login-form").addEventListener("submit", async function (e) {
       e.preventDefault();
       const username = document.getElementById("login-username").value.trim();
       const password = document.getElementById("login-password").value.trim();
@@ -808,443 +1098,470 @@
       btn.disabled = true;
       btn.textContent = "Memverifikasi...";
 
-      if (IS_PREVIEW) {
-        setTimeout(() => {
-          btn.disabled = false;
-          btn.textContent = "Masuk Admin";
-          if (username === "admin" && (password === "edudigital" || password === "admin2026")) {
-            appState.user = { username: "admin", nama: "Operator RDM Madrasah", role: "admin" };
-            updateAdminHeaderState();
-            closeModal("login-modal");
-            showToast("Mode Admin aktif!", "success");
-          } else {
-            showToast("Username atau password salah. Gunakan admin / edudigital.", "error");
-          }
-        }, 250);
-      } else {
+      const finishLogin = (userObj) => {
+        btn.disabled = false;
+        btn.textContent = "Masuk Admin";
+        appState.user = userObj;
+        updateAdminHeaderState();
+        closeModal("login-modal");
+        showToast("Mode Admin aktif!", "success");
+      };
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler((res) => {
-            btn.disabled = false;
-            btn.textContent = "Masuk Admin";
             if (res && res.success) {
-              appState.user = res.user;
-              updateAdminHeaderState();
-              closeModal("login-modal");
-              showToast(`Selamat datang, ${res.user.nama}!`, "success");
+              finishLogin(res.user);
             } else {
-              showToast(res && res.message ? res.message : "Login gagal.", "error");
+              btn.disabled = false;
+              btn.textContent = "Masuk Admin";
+              showToast((res && res.message) || "Username atau password salah.", "error");
             }
           })
-          .withFailureHandler((err) => {
-            btn.disabled = false;
-            btn.textContent = "Masuk Admin";
-            showToast("Gagal menghubungi server GAS: " + err.message, "error");
+          .withFailureHandler(() => {
+            if (username === "admin" && (password === "edudigital" || password === "admin2026")) {
+              finishLogin({ username: "admin", nama: "Operator RDM Madrasah", role: "admin" });
+            } else {
+              btn.disabled = false;
+              btn.textContent = "Masuk Admin";
+              showToast("Username atau password salah.", "error");
+            }
           })
           .loginUser(username, password);
+        return;
       }
+
+      setTimeout(() => {
+        if (username === "admin" && (password === "edudigital" || password === "admin2026")) {
+          finishLogin({
+            username: "admin",
+            nama: "Operator RDM Madrasah",
+            role: "admin",
+            uid: firebaseUserId
+          });
+        } else {
+          btn.disabled = false;
+          btn.textContent = "Masuk Admin";
+          showToast("Username atau password salah. Gunakan admin / edudigital.", "error");
+        }
+      }, 150);
     });
 
     // =========================================================================
-    // TOAST NOTIFICATION
+    // UI RENDERERS (IDENTITY BAR, PODIUM, KPI, TABLE, SIGNATURE)
     // =========================================================================
-    function showToast(message, type) {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      const colorMap = {
-        success: "bg-emerald-900 border-emerald-500 text-white",
-        error: "bg-rose-900 border-rose-500 text-white",
-        info: "bg-slate-900 border-slate-600 text-white"
-      };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all ${colorMap[type] || colorMap.info}`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 300);
-      }, 3600);
-    }
-
-    // =========================================================================
-    // INITIALIZATION & RENDER PIPELINE
-    // =========================================================================
-    function initApp() {
-      setupPwa();
-      appState.leggerData = JSON.parse(JSON.stringify(DUMMY_LEGGER_DATA));
-      applyRankingRuleAllClasses();
-      refreshAllUI();
-
-      if (!IS_PREVIEW && typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler((res) => {
-            if (res && res.success) {
-              if (res.leggerData && Object.keys(res.leggerData).length > 0) {
-                appState.leggerData = res.leggerData;
-              }
-              if (res.settings) {
-                appState.settings = { ...appState.settings, ...res.settings };
-              }
-              if (res.waliKelas) {
-                appState.waliKelas = { ...appState.waliKelas, ...res.waliKelas };
-              }
-              applyRankingRuleAllClasses();
-              refreshAllUI();
-            }
-          })
-          .getInitialData();
-      }
-    }
-
     function selectKelas(k) {
       appState.selectedKelas = k;
-      document.getElementById("class-selector").value = k;
       refreshAllUI();
     }
 
     function refreshAllUI() {
-      const k = appState.selectedKelas;
-      const cls = appState.leggerData[k];
+      const cls = getClassObj(appState.selectedKelas);
+      const students = cls.students || [];
       const kkm = Number(appState.settings.kkm) || 75;
-      const wali = appState.waliKelas[k] || { nama: `Wali Kelas ${k}`, nip: "NIP. -" };
 
-      document.getElementById("info-madrasah").textContent = appState.settings.namaMadrasah;
-      document.getElementById("info-semester").textContent = (cls && cls.semester) || appState.settings.semester;
-      document.getElementById("info-tahun").textContent = (cls && cls.tahunAjaran) || appState.settings.tahunAjaran;
-      document.getElementById("kpi-kkm-label").textContent = `Batas KKM: ${kkm}`;
-      document.getElementById("table-ttd-pill").textContent = `TTD: ${appState.settings.kepalaNama} & ${wali.nama}`;
+      const classSel = document.getElementById("class-selector");
+      if (classSel) classSel.value = appState.selectedKelas;
 
-      if (cls && cls.students && cls.students.length > 0) {
-        const count = cls.students.length;
-        const avgClass = cls.students.reduce((acc, s) => acc + s.rataRata, 0) / count;
-        const sorted = [...cls.students].sort((a, b) => b.jumlah - a.jumlah || a.no - b.no);
-        const top = sorted[0];
-        const low = sorted[sorted.length - 1];
-        const belowKkmStudents = cls.students.filter((s) =>
-          cls.subjects.some((subj) => (Number(s.scores[subj]) || 0) < kkm)
-        ).length;
+      const infoMadrasah = document.getElementById("info-madrasah");
+      if (infoMadrasah) infoMadrasah.textContent = appState.settings.namaMadrasah || "MIS NURUL ISLAM";
 
-        document.getElementById("info-populasi").textContent = `${count} Siswa • Rata2 ${avgClass.toFixed(2)}`;
-        document.getElementById("kpi-class-avg").textContent = avgClass.toFixed(2);
-        document.getElementById("kpi-subject-count").textContent = `Dari ${cls.subjects.length} mata pelajaran`;
-        document.getElementById("kpi-highest-avg").textContent = top.rataRata.toFixed(2);
-        document.getElementById("kpi-highest-name").textContent = top.nama;
-        document.getElementById("kpi-lowest-avg").textContent = low.rataRata.toFixed(2);
-        document.getElementById("kpi-lowest-name").textContent = low.nama;
-        document.getElementById("kpi-below-kkm-count").textContent = belowKkmStudents;
-      } else {
-        document.getElementById("info-populasi").textContent = "0 Siswa • Belum diunggah";
-        document.getElementById("kpi-class-avg").textContent = "0.00";
-        document.getElementById("kpi-subject-count").textContent = "Belum ada data mapel";
+      const infoSem = document.getElementById("info-semester");
+      if (infoSem) infoSem.textContent = appState.settings.semester || cls.semester || "Ganjil";
+
+      const infoTahun = document.getElementById("info-tahun");
+      if (infoTahun) infoTahun.textContent = appState.settings.tahunAjaran || cls.tahunAjaran || "2026/2027";
+
+      const classAvg = students.length > 0
+        ? (students.reduce((acc, s) => acc + Number(s.rataRata || 0), 0) / students.length).toFixed(2)
+        : "0.00";
+
+      const infoPop = document.getElementById("info-populasi");
+      if (infoPop) infoPop.textContent = `${students.length} Siswa • Rata2 ${classAvg}`;
+
+      const wali = appState.waliKelas[appState.selectedKelas] || { nama: `Wali Kelas ${appState.selectedKelas}`, nip: "NIP. -" };
+      const ttdPill = document.getElementById("table-ttd-pill");
+      if (ttdPill) {
+        ttdPill.textContent = `TTD: ${appState.settings.kepalaNama} & ${wali.nama}`;
+      }
+
+      const kpiKkmLabel = document.getElementById("kpi-kkm-label");
+      if (kpiKkmLabel) kpiKkmLabel.textContent = `Batas KKM: ${kkm}`;
+
+      renderPodium(cls);
+      renderKpiCards(cls, classAvg, kkm);
+      renderLeggerTable();
+      renderSignaturePreview();
+    }
+
+    function renderPodium(cls) {
+      const grid = document.getElementById("podium-cards-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      const sorted = [...(cls.students || [])].sort((a, b) => a.peringkat - b.peringkat || b.jumlah - a.jumlah);
+      if (sorted.length === 0) {
+        const emptyBox = el("div", "md:col-span-3 p-6 rounded-2xl bg-white/10 border border-white/15 text-center text-xs text-emerald-100");
+        emptyBox.textContent = `Belum ada data nilai untuk Kelas ${appState.selectedKelas}. Silakan Masuk Admin lalu klik "Upload File Baru".`;
+        grid.appendChild(emptyBox);
+        return;
+      }
+
+      // Urutan visual podium: Juara 2 (kiri), Juara 1 (tengah menonjol), Juara 3 (kanan)
+      const podiumOrder = [
+        { rank: 2, student: sorted[1] || null, highlight: false },
+        { rank: 1, student: sorted[0] || null, highlight: true },
+        { rank: 3, student: sorted[2] || null, highlight: false }
+      ];
+
+      podiumOrder.forEach(({ rank, student, highlight }) => {
+        if (!student) return;
+        const card = el(
+          "div",
+          highlight
+            ? "rounded-2xl bg-gradient-to-b from-amber-400/25 to-emerald-950/60 border-2 border-amber-300/80 p-5 shadow-xl relative"
+            : "rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-4 sm:p-5"
+        );
+
+        const topRow = el("div", "flex items-center justify-between gap-2 mb-3");
+        const badge = el(
+          "span",
+          highlight
+            ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xs"
+            : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold",
+          `Juara ${student.peringkat || rank}`
+        );
+        topRow.appendChild(badge);
+        card.appendChild(topRow);
+
+        card.appendChild(el("div", "text-sm sm:text-base font-extrabold text-white tracking-tight truncate", student.nama));
+        card.appendChild(el("div", "text-[11px] text-emerald-200/80 font-mono mt-0.5", `NIS: ${student.nis}${student.nisn ? " • NISN: " + student.nisn : ""}`));
+
+        const statsRow = el("div", "mt-4 pt-3 border-t border-white/15 flex items-end justify-between");
+        const leftStat = el("div");
+        leftStat.appendChild(el("div", "text-[10px] uppercase tracking-wider text-emerald-200/75 font-semibold", "Jumlah Nilai"));
+        leftStat.appendChild(el("div", "text-lg sm:text-xl font-extrabold text-white mt-0.5", student.jumlah));
+
+        const rightStat = el("div", "text-right");
+        rightStat.appendChild(el("div", "text-[10px] uppercase tracking-wider text-emerald-200/75 font-semibold", "Rata-rata"));
+        rightStat.appendChild(el("div", "text-lg sm:text-xl font-extrabold text-amber-300 mt-0.5", Number(student.rataRata).toFixed(2)));
+
+        statsRow.appendChild(leftStat);
+        statsRow.appendChild(rightStat);
+        card.appendChild(statsRow);
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderKpiCards(cls, classAvg, kkm) {
+      const students = cls.students || [];
+      const subjects = cls.subjects || [];
+
+      document.getElementById("kpi-class-avg").textContent = classAvg;
+      document.getElementById("kpi-subject-count").textContent = `Dari ${subjects.length} mata pelajaran`;
+
+      if (students.length === 0) {
         document.getElementById("kpi-highest-avg").textContent = "0.00";
         document.getElementById("kpi-highest-name").textContent = "-";
         document.getElementById("kpi-lowest-avg").textContent = "0.00";
         document.getElementById("kpi-lowest-name").textContent = "-";
         document.getElementById("kpi-below-kkm-count").textContent = "0";
-      }
-
-      renderPodium();
-      renderLeggerTable();
-      renderSignatureFooter();
-    }
-
-    // =========================================================================
-    // RENDER PODIUM 3 BESAR (JUARA 2 KIRI, JUARA 1 TENGAH EMAS, JUARA 3 KANAN)
-    // =========================================================================
-    function renderPodium() {
-      const k = appState.selectedKelas;
-      const cls = appState.leggerData[k];
-      const grid = document.getElementById("podium-cards-grid");
-
-      if (!cls || !cls.students || cls.students.length === 0) {
-        grid.innerHTML = `
-          <div class="md:col-span-3 p-6 rounded-2xl bg-white/10 border border-white/15 text-center text-xs text-emerald-100">
-            Belum ada data siswa untuk Kelas ${k}. Klik tombol <strong>Upload File Baru</strong> di atas untuk mengunggah legger Kelas ${k}.
-          </div>
-        `;
         return;
       }
 
-      const sorted = [...cls.students].sort((a, b) => b.jumlah - a.jumlah || a.no - b.no);
-      const slots = [
-        { rankNum: 2, student: sorted[1], label: "Juara 2", isCenter: false, badgeBg: "bg-slate-200 text-slate-900" },
-        { rankNum: 1, student: sorted[0], label: "Juara 1", isCenter: true, badgeBg: "bg-amber-400 text-slate-950" },
-        { rankNum: 3, student: sorted[2], label: "Juara 3", isCenter: false, badgeBg: "bg-orange-200 text-orange-950" }
-      ];
+      const byAvg = [...students].sort((a, b) => b.rataRata - a.rataRata);
+      const top = byAvg[0];
+      const low = byAvg[byAvg.length - 1];
 
-      grid.innerHTML = slots
-        .map((slot) => {
-          const s = slot.student;
-          if (!s) {
-            return `<div class="p-5 rounded-2xl bg-white/5 border border-white/10 text-xs text-emerald-200">Data ${slot.label} belum tersedia</div>`;
-          }
+      document.getElementById("kpi-highest-avg").textContent = Number(top.rataRata).toFixed(2);
+      document.getElementById("kpi-highest-name").textContent = top.nama;
 
-          const cardClass = slot.isCenter
-            ? "bg-gradient-to-b from-amber-500/25 to-emerald-950/80 border-2 border-amber-400/80 p-5 sm:p-6 shadow-xl"
-            : "bg-white/10 border border-white/15 p-4 sm:p-5";
+      document.getElementById("kpi-lowest-avg").textContent = Number(low.rataRata).toFixed(2);
+      document.getElementById("kpi-lowest-name").textContent = low.nama;
 
-          return `
-            <div class="rounded-2xl ${cardClass} flex flex-col justify-between transition">
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg ${slot.badgeBg} text-xs font-extrabold">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>${slot.label}</span>
-                  </span>
-                </div>
-
-                <div class="text-base sm:text-lg font-extrabold text-white mt-3.5 truncate" title="${s.nama}">${s.nama}</div>
-                <div class="text-xs text-emerald-200/80 font-mono mt-0.5">ID: ${s.nisn || s.nis}</div>
-              </div>
-
-              <div class="mt-4 pt-3 border-t border-white/15 flex items-end justify-between">
-                <div>
-                  <div class="text-[11px] text-emerald-200/75">Jumlah Nilai</div>
-                  <div class="text-lg sm:text-xl font-extrabold text-white">${s.jumlah}</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-[11px] text-emerald-200/75">Rata-rata</div>
-                  <div class="text-lg sm:text-xl font-extrabold text-amber-300">${s.rataRata.toFixed(2)}</div>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
+      const belowKkmStudents = students.filter((s) =>
+        subjects.some((sub) => Number(s.scores?.[sub] || 0) < kkm)
+      );
+      document.getElementById("kpi-below-kkm-count").textContent = String(belowKkmStudents.length);
     }
 
-    // =========================================================================
-    // FILTERING, SORTING & GROUPED PAI / UMUM LEGGER TABLE
-    // =========================================================================
-    function getFilteredAndSortedStudents(cls) {
-      if (!cls || !cls.students) return [];
-      const query = (document.getElementById("legger-search").value || "").toLowerCase().trim();
-      const genderFilter = document.getElementById("filter-gender").value;
-      const sortMode = document.getElementById("legger-sort").value;
-      const kkm = Number(appState.settings.kkm) || 75;
-
-      let list = cls.students.filter((s) => {
-        const matchQuery =
-          !query ||
-          s.nama.toLowerCase().includes(query) ||
-          String(s.nis).toLowerCase().includes(query) ||
-          String(s.nisn).toLowerCase().includes(query);
-
-        const matchGender = genderFilter === "ALL" || s.jk === genderFilter;
-
-        let matchRankFilter = true;
-        if (sortMode === "only_top3") {
-          matchRankFilter = s.peringkat >= 1 && s.peringkat <= 3;
-        } else if (sortMode === "only_below_kkm") {
-          matchRankFilter = cls.subjects.some((subj) => (Number(s.scores[subj]) || 0) < kkm);
-        }
-
-        return matchQuery && matchGender && matchRankFilter;
-      });
-
-      list.sort((a, b) => {
-        if (sortMode === "rank_asc" || sortMode === "only_top3" || sortMode === "only_below_kkm") {
-          return a.peringkat - b.peringkat || b.jumlah - a.jumlah || a.no - b.no;
-        }
-        if (sortMode === "rank_desc") {
-          return b.peringkat - a.peringkat || a.jumlah - b.jumlah;
-        }
-        if (sortMode === "name_asc") {
-          return a.nama.localeCompare(b.nama, "id");
-        }
-        if (sortMode === "name_desc") {
-          return b.nama.localeCompare(a.nama, "id");
-        }
-        return a.no - b.no;
-      });
-
-      return list;
+    function getVisibleSubjects(allSubjects) {
+      const group = document.getElementById("filter-subject-group")?.value || "ALL";
+      if (group === "PAI") {
+        return allSubjects.filter((s) => PAI_SUBJECT_CODES.includes(s));
+      }
+      if (group === "UMUM") {
+        return allSubjects.filter((s) => !PAI_SUBJECT_CODES.includes(s));
+      }
+      return allSubjects;
     }
 
     function renderLeggerTable() {
-      const k = appState.selectedKelas;
-      const cls = appState.leggerData[k];
+      const cls = getClassObj(appState.selectedKelas);
+      const allSubjects = cls.subjects || [];
+      const visibleSubjects = getVisibleSubjects(allSubjects);
+      const kkm = Number(appState.settings.kkm) || 75;
+
+      const searchTerm = (document.getElementById("legger-search")?.value || "").trim().toLowerCase();
+      const genderFilter = document.getElementById("filter-gender")?.value || "ALL";
+      const sortMode = document.getElementById("legger-sort")?.value || "rank_asc";
+
+      let rows = [...(cls.students || [])];
+
+      if (searchTerm) {
+        rows = rows.filter(
+          (s) =>
+            s.nama.toLowerCase().includes(searchTerm) ||
+            String(s.nis).toLowerCase().includes(searchTerm) ||
+            String(s.nisn || "").toLowerCase().includes(searchTerm)
+        );
+      }
+
+      if (genderFilter !== "ALL") {
+        rows = rows.filter((s) => s.jk === genderFilter);
+      }
+
+      if (sortMode === "only_top3") {
+        rows = rows.filter((s) => s.peringkat >= 1 && s.peringkat <= 3);
+      } else if (sortMode === "only_below_kkm") {
+        rows = rows.filter((s) => allSubjects.some((sub) => Number(s.scores?.[sub] || 0) < kkm));
+      }
+
+      if (sortMode === "rank_asc" || sortMode === "only_top3") {
+        rows.sort((a, b) => a.peringkat - b.peringkat || b.jumlah - a.jumlah);
+      } else if (sortMode === "rank_desc") {
+        rows.sort((a, b) => b.peringkat - a.peringkat || a.jumlah - b.jumlah);
+      } else if (sortMode === "name_asc") {
+        rows.sort((a, b) => a.nama.localeCompare(b.nama));
+      } else if (sortMode === "name_desc") {
+        rows.sort((a, b) => b.nama.localeCompare(a.nama));
+      } else if (sortMode === "no") {
+        rows.sort((a, b) => a.no - b.no);
+      }
+
+      const titleEl = document.getElementById("table-card-title");
+      if (titleEl) {
+        titleEl.textContent = `Daftar Nilai & Peringkat Siswa (${rows.length} Siswa)`;
+      }
+
+      // Build Grouped Header (PAI vs UMUM)
       const thead = document.getElementById("legger-thead");
       const tbody = document.getElementById("legger-tbody");
       const tfoot = document.getElementById("legger-tfoot");
-      const kkm = Number(appState.settings.kkm) || 75;
-      const groupFilter = document.getElementById("filter-subject-group").value;
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+      tfoot.innerHTML = "";
 
-      if (!cls || !cls.students || cls.students.length === 0) {
-        document.getElementById("table-card-title").textContent = `Daftar Nilai & Peringkat Siswa Kelas ${k} (0 Siswa)`;
-        thead.innerHTML = "";
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="py-12 px-4 text-center text-slate-500">
-              <div class="font-bold text-slate-700 text-sm">Data Legger Kelas ${k} Belum Tersedia</div>
-              <p class="text-xs mt-1">Klik tombol <strong>Upload File Baru</strong> di atas untuk mengunggah file legger Excel Kelas ${k}.</p>
-            </td>
-          </tr>
-        `;
-        tfoot.innerHTML = "";
+      const paiSubs = visibleSubjects.filter((s) => PAI_SUBJECT_CODES.includes(s));
+      const umumSubs = visibleSubjects.filter((s) => !PAI_SUBJECT_CODES.includes(s));
+
+      const tr1 = el("tr", "bg-slate-100 text-slate-700 font-extrabold uppercase tracking-wider text-[11px] border-b border-slate-200");
+      const addFixedTh = (label, extraClass = "") => {
+        const th = el("th", `px-3 py-2.5 border-r border-slate-200 ${extraClass}`, label);
+        th.rowSpan = 2;
+        tr1.appendChild(th);
+      };
+
+      addFixedTh("No", "text-center w-10");
+      addFixedTh("Nama Siswa", "min-w-[180px]");
+      addFixedTh("NIS / NISN", "min-w-[115px]");
+      addFixedTh("JK", "text-center w-10");
+
+      if (paiSubs.length > 0) {
+        const thPai = el("th", "px-2 py-1.5 text-center bg-emerald-100/80 text-emerald-950 border-r border-slate-200", "PAI");
+        thPai.colSpan = paiSubs.length;
+        tr1.appendChild(thPai);
+      }
+      if (umumSubs.length > 0) {
+        const thUmum = el("th", "px-2 py-1.5 text-center bg-sky-100/80 text-sky-950 border-r border-slate-200", "UMUM");
+        thUmum.colSpan = umumSubs.length;
+        tr1.appendChild(thUmum);
+      }
+
+      addFixedTh("Jumlah", "text-center bg-slate-100 min-w-[65px]");
+      addFixedTh("Rata-rata", "text-center bg-slate-100 min-w-[72px]");
+      addFixedTh("Peringkat", "text-center bg-[#047857] text-white min-w-[82px]");
+      thead.appendChild(tr1);
+
+      const tr2 = el("tr", "text-[11px] font-extrabold border-b border-slate-300");
+      paiSubs.forEach((sub) => {
+        tr2.appendChild(el("th", "px-2 py-2 text-center bg-emerald-50 text-emerald-900 border-r border-slate-200 min-w-[44px]", sub));
+      });
+      umumSubs.forEach((sub) => {
+        tr2.appendChild(el("th", "px-2 py-2 text-center bg-sky-50 text-sky-900 border-r border-slate-200 min-w-[44px]", sub));
+      });
+      thead.appendChild(tr2);
+
+      if (rows.length === 0) {
+        const emptyTr = el("tr");
+        const emptyTd = el("td", "px-4 py-8 text-center text-slate-400 font-medium", "Tidak ada data siswa yang cocok dengan filter.");
+        emptyTd.colSpan = 7 + visibleSubjects.length;
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
         return;
       }
 
-      const paiSubjects = cls.subjects.filter((s) => PAI_SUBJECT_CODES.includes(s));
-      const umumSubjects = cls.subjects.filter((s) => !PAI_SUBJECT_CODES.includes(s));
+      const orderedSubs = [...paiSubs, ...umumSubs];
+      const subSums = {};
+      orderedSubs.forEach((sub) => { subSums[sub] = 0; });
+      let totalJumlahAll = 0;
+      let totalAvgAll = 0;
 
-      const showPai = (groupFilter === "ALL" || groupFilter === "PAI") && paiSubjects.length > 0;
-      const showUmum = (groupFilter === "ALL" || groupFilter === "UMUM") && umumSubjects.length > 0;
+      rows.forEach((stu) => {
+        const isTop3 = stu.peringkat >= 1 && stu.peringkat <= 3;
+        const tr = el("tr", isTop3 ? "bg-amber-50/45 hover:bg-amber-50 transition" : "hover:bg-slate-50 transition");
 
-      const visibleSubjects = [
-        ...(showPai ? paiSubjects : []),
-        ...(showUmum ? umumSubjects : [])
-      ];
+        tr.appendChild(el("td", "px-3 py-2.5 text-center font-semibold text-slate-600 border-r border-slate-100", stu.no));
 
-      thead.innerHTML = `
-        <tr class="text-[11px] font-bold text-slate-700 border-b border-slate-200 bg-slate-50">
-          <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-200">No</th>
-          <th rowspan="2" class="py-3 px-3 min-w-[180px] border-r border-slate-200">Nama Siswa</th>
-          <th rowspan="2" class="py-3 px-3 border-r border-slate-200">NIS / NISN</th>
-          <th rowspan="2" class="py-3 px-2.5 text-center border-r border-slate-200">JK</th>
-          ${showPai ? `<th colspan="${paiSubjects.length}" class="py-2 px-2 text-center bg-[#dcfce7] text-emerald-950 font-extrabold border-r border-emerald-200">PAI</th>` : ""}
-          ${showUmum ? `<th colspan="${umumSubjects.length}" class="py-2 px-2 text-center bg-[#dbeafe] text-blue-950 font-extrabold border-r border-blue-200">UMUM</th>` : ""}
-          <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-200 bg-slate-100">Jumlah</th>
-          <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-200 bg-slate-100">Rata-rata</th>
-          <th rowspan="2" class="py-3 px-3 text-center bg-[#059669] text-white font-extrabold">Peringkat</th>
-        </tr>
-        <tr class="text-[11px] font-bold border-b border-slate-200">
-          ${showPai ? paiSubjects.map((s) => `<th class="py-2 px-2.5 text-center bg-[#ecfdf5] text-emerald-900 border-r border-emerald-100">${s}</th>`).join("") : ""}
-          ${showUmum ? umumSubjects.map((s) => `<th class="py-2 px-2.5 text-center bg-[#eff6ff] text-blue-900 border-r border-blue-100">${s}</th>`).join("") : ""}
-        </tr>
-      `;
+        const tdNama = el("td", "px-3 py-2.5 font-bold text-slate-900 border-r border-slate-100");
+        tdNama.appendChild(el("span", "", stu.nama));
+        if (!stu.nisn) {
+          tdNama.appendChild(el("span", "ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold", "NISN Kosong"));
+        }
+        tr.appendChild(tdNama);
 
-      const filtered = getFilteredAndSortedStudents(cls);
-      document.getElementById("table-card-title").textContent = `Daftar Nilai & Peringkat Siswa (${filtered.length} Siswa)`;
+        const tdIds = el("td", "px-3 py-2.5 font-mono text-[11px] text-slate-600 border-r border-slate-100");
+        tdIds.appendChild(el("div", "font-semibold text-slate-800", stu.nis));
+        tdIds.appendChild(el("div", "text-[10px] text-slate-400", stu.nisn || "-"));
+        tr.appendChild(tdIds);
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="${visibleSubjects.length + 7}" class="py-8 text-center text-slate-500 text-xs">
-              Tidak ada siswa yang sesuai dengan filter saat ini.
-            </td>
-          </tr>
-        `;
-      } else {
-        tbody.innerHTML = filtered
-          .map((stu) => {
-            const scoreCells = visibleSubjects
-              .map((subj) => {
-                const val = Number(stu.scores[subj]) || 0;
-                const isLow = val < kkm;
-                return `<td class="py-2.5 px-2.5 text-center border-r border-slate-100 ${isLow ? "bg-rose-50 text-rose-700 font-extrabold" : "text-slate-700"}">${val}</td>`;
-              })
-              .join("");
+        tr.appendChild(el("td", "px-3 py-2.5 text-center font-semibold text-slate-600 border-r border-slate-100", stu.jk));
 
-            const rankPill =
-              stu.peringkat === 1
-                ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950">#1</span>`
-                : stu.peringkat === 2
-                ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800">#2</span>`
-                : stu.peringkat === 3
-                ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-orange-200 text-orange-950">#3</span>`
-                : `<span class="font-bold text-slate-700">#${stu.peringkat}</span>`;
+        orderedSubs.forEach((sub) => {
+          const val = Number(stu.scores?.[sub] || 0);
+          subSums[sub] += val;
+          const below = val < kkm;
+          tr.appendChild(
+            el(
+              "td",
+              below
+                ? "px-2 py-2.5 text-center font-extrabold text-rose-700 bg-rose-100/80 border-r border-slate-100"
+                : "px-2 py-2.5 text-center font-medium text-slate-800 border-r border-slate-100",
+              val
+            )
+          );
+        });
 
-            return `
-              <tr class="hover:bg-slate-50/90 transition">
-                <td class="py-2.5 px-3 text-center text-slate-500 font-medium border-r border-slate-100">${stu.no}</td>
-                <td class="py-2.5 px-3 font-bold text-slate-900 border-r border-slate-100">${stu.nama}</td>
-                <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600 border-r border-slate-100">
-                  <div>${stu.nis}</div>
-                  <div class="text-slate-400">${stu.nisn || "<span class='text-rose-600 font-sans font-bold'>NISN Kosong</span>"}</div>
-                </td>
-                <td class="py-2.5 px-2.5 text-center font-semibold text-slate-600 border-r border-slate-100">${stu.jk}</td>
-                ${scoreCells}
-                <td class="py-2.5 px-3 text-center font-extrabold text-slate-900 bg-slate-50/70 border-r border-slate-100">${stu.jumlah}</td>
-                <td class="py-2.5 px-3 text-center font-extrabold text-emerald-700 bg-slate-50/70 border-r border-slate-100">${stu.rataRata.toFixed(2)}</td>
-                <td class="py-2.5 px-3 text-center bg-emerald-50/40">${rankPill}</td>
-              </tr>
-            `;
-          })
-          .join("");
-      }
+        totalJumlahAll += Number(stu.jumlah || 0);
+        totalAvgAll += Number(stu.rataRata || 0);
 
-      const avgCells = visibleSubjects
-        .map((subj) => {
-          const sum = cls.students.reduce((acc, s) => acc + (Number(s.scores[subj]) || 0), 0);
-          return `<td class="py-2.5 px-2.5 text-center border-r border-slate-200">${(sum / cls.students.length).toFixed(1)}</td>`;
-        })
-        .join("");
+        tr.appendChild(el("td", "px-3 py-2.5 text-center font-extrabold text-slate-900 bg-slate-50/70 border-r border-slate-100", stu.jumlah));
+        tr.appendChild(el("td", "px-3 py-2.5 text-center font-extrabold text-emerald-800 bg-slate-50/70 border-r border-slate-100", Number(stu.rataRata).toFixed(2)));
 
-      const classAvgTotal = (cls.students.reduce((acc, s) => acc + s.jumlah, 0) / cls.students.length).toFixed(1);
-      const classAvgRata = (cls.students.reduce((acc, s) => acc + s.rataRata, 0) / cls.students.length).toFixed(2);
+        const tdRank = el("td", "px-3 py-2.5 text-center font-extrabold");
+        const rankPillClass =
+          stu.peringkat === 1
+            ? "inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold shadow-2xs"
+            : stu.peringkat === 2
+            ? "inline-block px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-900 font-extrabold"
+            : stu.peringkat === 3
+            ? "inline-block px-2.5 py-0.5 rounded-full bg-orange-200 text-orange-950 font-extrabold"
+            : "inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold";
+        tdRank.appendChild(el("span", rankPillClass, `#${stu.peringkat}`));
+        tr.appendChild(tdRank);
 
-      tfoot.innerHTML = `
-        <tr>
-          <td colspan="4" class="py-2.5 px-3 text-right uppercase text-[11px] border-r border-slate-200">Rata-Rata Kelas ${k} :</td>
-          ${avgCells}
-          <td class="py-2.5 px-3 text-center text-slate-900 border-r border-slate-200">${classAvgTotal}</td>
-          <td class="py-2.5 px-3 text-center text-emerald-800 border-r border-slate-200">${classAvgRata}</td>
-          <td class="py-2.5 px-3 text-center text-[11px] text-slate-500">KKM: ${kkm}</td>
-        </tr>
-      `;
+        tbody.appendChild(tr);
+      });
+
+      // Footer Rata-Rata Mapel
+      const ftr = el("tr");
+      const fLabel = el("td", "px-3 py-2.5 text-right uppercase tracking-wider text-[11px] text-slate-600 border-r border-slate-200", "Rata-rata Mapel");
+      fLabel.colSpan = 4;
+      ftr.appendChild(fLabel);
+
+      orderedSubs.forEach((sub) => {
+        const avgSub = (subSums[sub] / rows.length).toFixed(1);
+        ftr.appendChild(el("td", "px-2 py-2.5 text-center text-emerald-900 border-r border-slate-200", avgSub));
+      });
+
+      ftr.appendChild(el("td", "px-3 py-2.5 text-center text-slate-900 border-r border-slate-200", Math.round(totalJumlahAll / rows.length)));
+      ftr.appendChild(el("td", "px-3 py-2.5 text-center text-emerald-900 border-r border-slate-200", (totalAvgAll / rows.length).toFixed(2)));
+      ftr.appendChild(el("td", "px-3 py-2.5 text-center text-slate-400", "-"));
+      tfoot.appendChild(ftr);
     }
 
-    function renderSignatureFooter() {
-      const k = appState.selectedKelas;
-      const wali = appState.waliKelas[k] || { nama: `Wali Kelas ${k}`, nip: "NIP. -" };
-      const container = document.getElementById("legger-signature-preview");
-      container.innerHTML = `
-        <div class="text-center sm:text-left sm:pl-6">
-          <div class="text-slate-500">Mengetahui,</div>
-          <div class="font-bold text-slate-800">Kepala Madrasah</div>
-          <div class="h-14"></div>
-          <div class="font-extrabold underline text-slate-900">${appState.settings.kepalaNama}</div>
-          <div class="text-slate-600">${appState.settings.kepalaNip}</div>
-        </div>
-        <div class="text-center sm:text-right sm:pr-6">
-          <div class="text-slate-600">${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}</div>
-          <div class="font-bold text-slate-800">Wali Kelas ${k}</div>
-          <div class="h-14"></div>
-          <div class="font-extrabold underline text-slate-900">${wali.nama}</div>
-          <div class="text-slate-600">${wali.nip}</div>
-        </div>
-      `;
+    function renderSignaturePreview() {
+      const box = document.getElementById("legger-signature-preview");
+      if (!box) return;
+      box.innerHTML = "";
+
+      const wali = appState.waliKelas[appState.selectedKelas] || { nama: `Wali Kelas ${appState.selectedKelas}`, nip: "NIP. -" };
+
+      const leftCol = el("div", "sm:pl-8");
+      leftCol.appendChild(el("p", "text-slate-600", "Mengetahui,"));
+      leftCol.appendChild(el("p", "font-bold text-slate-900", "Kepala Madrasah"));
+      leftCol.appendChild(el("div", "h-14"));
+      leftCol.appendChild(el("p", "font-extrabold underline text-slate-900", appState.settings.kepalaNama));
+      leftCol.appendChild(el("p", "text-slate-600 text-[11px]", appState.settings.kepalaNip));
+
+      const rightCol = el("div", "sm:pl-24");
+      rightCol.appendChild(el("p", "text-slate-600", `${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}`));
+      rightCol.appendChild(el("p", "font-bold text-slate-900", `Wali Kelas ${appState.selectedKelas}`));
+      rightCol.appendChild(el("div", "h-14"));
+      rightCol.appendChild(el("p", "font-extrabold underline text-slate-900", wali.nama));
+      rightCol.appendChild(el("p", "text-slate-600 text-[11px]", wali.nip));
+
+      box.appendChild(leftCol);
+      box.appendChild(rightCol);
     }
 
     // =========================================================================
-    // IMPORT EXCEL RDM (6 KELAS: I - VI)
+    // UPLOAD & PARSING EXCEL LEGGER RDM (6 KELAS)
     // =========================================================================
     function renderImportSixClassesGrid() {
       const grid = document.getElementById("import-six-classes-grid");
-      grid.innerHTML = ALL_SIX_CLASSES.map((k) => {
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      ALL_SIX_CLASSES.forEach((k) => {
         const cls = appState.leggerData[k];
-        const hasData = cls && cls.students && cls.students.length > 0;
-        return `
-          <div class="p-3.5 rounded-2xl border ${hasData ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-slate-50"} flex flex-col justify-between gap-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-900">Kelas ${k}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${hasData ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-600"}">
-                ${hasData ? `${cls.students.length} Siswa` : "Kosong"}
-              </span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="triggerSingleClassUpload('${k}')" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white hover:bg-emerald-700 hover:text-white text-emerald-900 border border-emerald-300 text-[11px] font-bold transition cursor-pointer">
-                Upload Kelas ${k}
-              </button>
-              ${hasData ? `<button type="button" onclick="selectKelas('${k}'); closeModal('upload-modal');" class="py-1.5 px-2.5 rounded-xl bg-emerald-800 text-white text-[11px] font-bold cursor-pointer">Buka</button>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
+        const hasData = cls && Array.isArray(cls.students) && cls.students.length > 0;
+        const card = el(
+          "div",
+          hasData
+            ? "p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2"
+            : "p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"
+        );
+
+        const info = el("div");
+        info.appendChild(el("div", "text-xs font-extrabold text-slate-900", `Kelas ${k}`));
+        info.appendChild(
+          el(
+            "div",
+            hasData ? "text-[11px] font-semibold text-emerald-700" : "text-[11px] text-slate-400",
+            hasData ? `${cls.students.length} Siswa • ${cls.subjects.length} Mapel` : "Belum diunggah"
+          )
+        );
+
+        const btn = el(
+          "button",
+          "px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-700 hover:text-white border border-slate-200 text-[11px] font-bold text-slate-700 transition cursor-pointer",
+          hasData ? "Ganti" : "Upload"
+        );
+        btn.type = "button";
+        btn.onclick = () => triggerSingleClassUpload(k);
+
+        card.appendChild(info);
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
     }
 
-    function triggerSingleClassUpload(kelasTarget) {
-      appState.targetUploadKelas = kelasTarget;
+    function triggerSingleClassUpload(kelas) {
+      uploadTargetClass = kelas;
       const inp = document.getElementById("single-class-file-input");
-      inp.value = "";
-      inp.click();
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
     }
 
     async function handleSingleClassUpload(event) {
-      const file = event.target.files[0];
+      const file = event.target.files?.[0];
       if (!file) return;
-      await processUploadedFiles([file], appState.targetUploadKelas);
-      appState.targetUploadKelas = null;
-      event.target.value = "";
+      await processUploadedFiles([file], uploadTargetClass);
+      uploadTargetClass = null;
     }
 
     async function handleExcelUpload(event) {
@@ -1254,488 +1571,235 @@
       event.target.value = "";
     }
 
-    async function processUploadedFiles(files, forcedKelas) {
+    async function processUploadedFiles(files, forcedClass) {
+      if (typeof XLSX === "undefined") {
+        showToast("Library SheetJS (XLSX) belum termuat. Periksa koneksi internet.", "error");
+        return;
+      }
+
       const logBox = document.getElementById("import-log-box");
       const logList = document.getElementById("import-log-list");
-      logBox.classList.remove("hidden");
-      logList.innerHTML = "";
+      if (logBox) logBox.classList.remove("hidden");
+      if (logList) logList.innerHTML = "";
 
       for (const file of files) {
         try {
-          const data = await file.arrayBuffer();
-          const workbook = XLSX.read(data, { type: "array" });
-          const sheetName = workbook.SheetNames[0];
-          const sheet = workbook.Sheets[sheetName];
-          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: "array" });
+          const parsed = parseRdmWorkbook(wb, file.name, forcedClass);
 
-          const parsed = parseRdmWorkbook(rows, sheetName, file.name, forcedKelas);
           if (parsed && parsed.students.length > 0) {
             appState.leggerData[parsed.kelas] = parsed;
-            applyRankingRuleToClass(appState.leggerData[parsed.kelas]);
+            computeRanksForClass(appState.leggerData[parsed.kelas]);
             appState.selectedKelas = parsed.kelas;
-            document.getElementById("class-selector").value = parsed.kelas;
 
-            const li = document.createElement("li");
-            li.className = "text-emerald-800 font-semibold";
-            li.textContent = `✓ ${file.name} → Kelas ${parsed.kelas} (${parsed.students.length} siswa, ${parsed.subjects.length} mapel) berhasil diproses.`;
-            logList.appendChild(li);
+            const li = el("li", "text-emerald-800 font-semibold");
+            li.textContent = `✓ ${file.name} → Kelas ${parsed.kelas} (${parsed.students.length} siswa, ${parsed.subjects.length} mapel) berhasil diproses & disimpan.`;
+            if (logList) logList.appendChild(li);
 
-            if (!IS_PREVIEW && typeof google !== "undefined" && google.script && google.script.run) {
-              google.script.run.saveLeggerBatch(parsed);
-            }
+            await saveLeggerClassToFirestore(parsed);
           } else {
-            const li = document.createElement("li");
-            li.className = "text-rose-700 font-semibold";
+            const li = el("li", "text-rose-700 font-semibold");
             li.textContent = `✕ ${file.name} → Format legger RDM tidak terbaca.`;
-            logList.appendChild(li);
+            if (logList) logList.appendChild(li);
           }
         } catch (err) {
-          const li = document.createElement("li");
-          li.className = "text-rose-700 font-semibold";
-          li.textContent = `✕ ${file.name} → Error: ${err.message}`;
-          logList.appendChild(li);
+          const li = el("li", "text-rose-700 font-semibold");
+          li.textContent = `✕ ${file.name} → Gagal membaca file (${err.message}).`;
+          if (logList) logList.appendChild(li);
         }
       }
 
       renderImportSixClassesGrid();
       refreshAllUI();
-      showToast("Proses impor file legger RDM selesai!", "success");
+      showToast("Proses unggah file legger selesai!", "success");
     }
 
-    function parseRdmWorkbook(rows, sheetName, fileName, forcedKelas) {
-      let kelas = forcedKelas || String(sheetName || "").trim().toUpperCase();
-      let semester = appState.settings.semester;
-      let tahunAjaran = appState.settings.tahunAjaran;
-      let madrasah = appState.settings.namaMadrasah;
+    function parseRdmWorkbook(wb, fileName, forcedClass) {
+      const sheetName = wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
 
-      for (let r = 0; r < Math.min(6, rows.length); r++) {
-        const row = rows[r] || [];
-        for (let c = 0; c < row.length; c++) {
-          const cell = String(row[c] || "").trim();
-          if (!forcedKelas && cell.toLowerCase().startsWith("kelas") && row[c + 1]) {
-            kelas = String(row[c + 1]).trim().toUpperCase();
+      let detectedKelas = forcedClass || "";
+      if (!detectedKelas) {
+        for (let r = 0; r < Math.min(6, rows.length); r++) {
+          const row = rows[r] || [];
+          for (let c = 0; c < row.length; c++) {
+            const cellStr = String(row[c] || "").trim();
+            if (/^kelas\s*:?$/i.test(cellStr) && row[c + 1]) {
+              detectedKelas = String(row[c + 1]).trim().toUpperCase();
+              break;
+            }
           }
-          if (cell.toLowerCase().startsWith("semester") && row[c + 1]) {
-            semester = String(row[c + 1]).trim();
-          }
-          if (cell.toLowerCase().startsWith("tahun") && row[c + 1]) {
-            tahunAjaran = String(row[c + 1]).trim();
-          }
-          if (cell.toLowerCase().startsWith("madrasah") && row[c + 1]) {
-            madrasah = String(row[c + 1]).trim();
-          }
+          if (detectedKelas) break;
         }
       }
-
-      if (!ALL_SIX_CLASSES.includes(kelas)) {
-        const match = fileName.toUpperCase().match(/\b(VI|IV|V|III|II|I)\b/);
-        kelas = match ? match[1] : "I";
+      if (!detectedKelas) {
+        const matchRoman = fileName.toUpperCase().match(/\b(VI|IV|V|III|II|I)\b/);
+        detectedKelas = matchRoman ? matchRoman[1] : String(sheetName || "I").trim().toUpperCase();
+      }
+      if (!ALL_SIX_CLASSES.includes(detectedKelas)) {
+        detectedKelas = "I";
       }
 
       let headerRowIdx = -1;
-      let jumlahColIdx = -1;
       for (let r = 0; r < Math.min(12, rows.length); r++) {
         const row = rows[r] || [];
-        const jIdx = row.findIndex((val) => String(val || "").trim().toLowerCase() === "jumlah");
-        if (jIdx > 5) {
+        if (row.some((cell) => /^nama$/i.test(String(cell || "").trim()))) {
           headerRowIdx = r;
-          jumlahColIdx = jIdx;
           break;
         }
       }
-
       if (headerRowIdx === -1) return null;
 
-      const topHeaders = rows[headerRowIdx] || [];
-      const subHeaders = rows[headerRowIdx + 1] || [];
+      const hMain = rows[headerRowIdx] || [];
+      const hSub = rows[headerRowIdx + 1] || [];
+      const namaCol = hMain.findIndex((c) => /^nama$/i.test(String(c || "").trim()));
+      const noCol = hMain.findIndex((c) => /^no$/i.test(String(c || "").trim()));
+      const nisCol = hMain.findIndex((c) => /^nis$/i.test(String(c || "").trim()));
+      const nisnCol = hMain.findIndex((c) => /^nisn$/i.test(String(c || "").trim()));
+      const jkCol = hMain.findIndex((c) => /^jk$/i.test(String(c || "").trim()));
+      const jumlahCol = hMain.findIndex((c) => /^jumlah$/i.test(String(c || "").trim()));
+
+      const startSubCol = (jkCol >= 0 ? jkCol : namaCol) + 1;
+      const endSubCol = jumlahCol > startSubCol ? jumlahCol : hMain.length;
+
       const subjects = [];
-      for (let c = 5; c < jumlahColIdx; c++) {
-        const sub = String(subHeaders[c] || "").trim();
-        const top = String(topHeaders[c] || "").trim();
-        subjects.push(sub || top || `MP${c - 4}`);
+      const subjectCols = [];
+      for (let c = startSubCol; c < endSubCol; c++) {
+        const subName = String(hSub[c] || hMain[c] || "").trim();
+        if (subName && !/^(jumlah|rata|peringkat|rank)/i.test(subName)) {
+          subjects.push(subName);
+          subjectCols.push(c);
+        }
       }
 
+      const dataStartRow = hSub.some((c) => c !== null && String(c).trim() !== "") ? headerRowIdx + 2 : headerRowIdx + 1;
       const students = [];
-      for (let r = headerRowIdx + 2; r < rows.length; r++) {
+
+      for (let r = dataStartRow; r < rows.length; r++) {
         const row = rows[r] || [];
-        const noVal = row[0];
-        const namaVal = String(row[3] || "").trim();
-        if (!namaVal || isNaN(Number(noVal))) continue;
+        const nama = String(row[namaCol] || "").trim();
+        if (!nama || /^(jumlah|rata|kepala|wali)/i.test(nama)) continue;
 
         const scores = {};
         let total = 0;
-        subjects.forEach((subj, idx) => {
-          const rawScore = Number(row[5 + idx]);
-          const val = isNaN(rawScore) ? 0 : rawScore;
-          scores[subj] = val;
-          total += val;
+        subjectCols.forEach((colIdx, idx) => {
+          const rawVal = row[colIdx];
+          const numVal = Number(String(rawVal || 0).replace(",", ".")) || 0;
+          scores[subjects[idx]] = numVal;
+          total += numVal;
         });
 
-        const avg = subjects.length > 0 ? Number((total / subjects.length).toFixed(2)) : 0;
         students.push({
-          no: Number(noVal),
-          nis: String(row[1] || "").trim(),
-          nisn: String(row[2] || "").trim(),
-          nama: namaVal,
-          jk: String(row[4] || "L").trim().toUpperCase(),
+          no: Number(row[noCol]) || students.length + 1,
+          nis: String(row[nisCol] || "").trim(),
+          nisn: String(row[nisnCol] || "").trim(),
+          nama: nama,
+          jk: String(row[jkCol] || "L").trim().toUpperCase(),
           scores: scores,
           jumlah: total,
-          rataRata: avg,
-          peringkat: 0
+          rataRata: subjects.length > 0 ? Number((total / subjects.length).toFixed(2)) : 0
         });
       }
 
-      return { kelas, semester, tahunAjaran, madrasah, subjects, students };
+      return {
+        kelas: detectedKelas,
+        semester: appState.settings.semester,
+        tahunAjaran: appState.settings.tahunAjaran,
+        madrasah: appState.settings.namaMadrasah,
+        subjects: subjects,
+        students: students
+      };
     }
 
     // =========================================================================
     // EKSPOR EXCEL (.XLSX) & CETAK A4
     // =========================================================================
-    function buildClassWorksheet(cls) {
-      const k = cls.kelas;
-      const wali = appState.waliKelas[k] || { nama: `Wali Kelas ${k}`, nip: "NIP. -" };
-      const kkm = Number(appState.settings.kkm) || 75;
-      const subjCount = cls.subjects.length;
-      const totalCols = 5 + subjCount + 3;
-
-      const aoa = [
-        [`REKAP LEGGER NILAI RAPORT DIGITAL MADRASAH (RDM) — KELAS ${k}`],
-        [`Madrasah: ${appState.settings.namaMadrasah}`, "", "", `Semester: ${cls.semester}`, "", `Tahun Ajaran: ${cls.tahunAjaran}`, "", `KKM: ${kkm}`],
-        [],
-        ["No", "NIS", "NISN", "Nama Lengkap Siswa", "JK", ...cls.subjects, "Jumlah", "Rata-Rata", "Peringkat"]
-      ];
-
-      const sortedStudents = [...cls.students].sort((a, b) => a.no - b.no);
-      const startRowExcel = 5;
-      const endRowExcel = startRowExcel + sortedStudents.length - 1;
-
-      sortedStudents.forEach((stu, idx) => {
-        const rNum = startRowExcel + idx;
-        const firstSubjCol = XLSX.utils.encode_col(5);
-        const lastSubjCol = XLSX.utils.encode_col(5 + subjCount - 1);
-        const jumlahColLetter = XLSX.utils.encode_col(5 + subjCount);
-
-        const rowArr = [
-          stu.no,
-          stu.nis,
-          stu.nisn || "-",
-          stu.nama,
-          stu.jk,
-          ...cls.subjects.map((s) => Number(stu.scores[s]) || 0),
-          { f: `SUM(${firstSubjCol}${rNum}:${lastSubjCol}${rNum})`, v: stu.jumlah },
-          { f: `ROUND(AVERAGE(${firstSubjCol}${rNum}:${lastSubjCol}${rNum}),2)`, v: stu.rataRata },
-          { f: `RANK(${jumlahColLetter}${rNum},$${jumlahColLetter}$${startRowExcel}:$${jumlahColLetter}$${endRowExcel})`, v: stu.peringkat }
-        ];
-        aoa.push(rowArr);
-      });
-
-      const avgRow = ["", "", "", "RATA-RATA KELAS", ""];
-      for (let c = 0; c < subjCount + 2; c++) {
-        const colLetter = XLSX.utils.encode_col(5 + c);
-        avgRow.push({ f: `ROUND(AVERAGE(${colLetter}${startRowExcel}:${colLetter}${endRowExcel}),2)` });
-      }
-      avgRow.push("");
-      aoa.push(avgRow);
-      aoa.push([]);
-
-      const sigLeftCol = 1;
-      const sigRightCol = Math.max(6, totalCols - 3);
-      const rowPlace = new Array(totalCols).fill("");
-      rowPlace[sigRightCol] = `${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}`;
-      aoa.push(rowPlace);
-
-      const rowRole = new Array(totalCols).fill("");
-      rowRole[sigLeftCol] = "Mengetahui, Kepala Madrasah";
-      rowRole[sigRightCol] = `Wali Kelas ${k}`;
-      aoa.push(rowRole);
-
-      aoa.push([]);
-      aoa.push([]);
-
-      const rowNames = new Array(totalCols).fill("");
-      rowNames[sigLeftCol] = appState.settings.kepalaNama;
-      rowNames[sigRightCol] = wali.nama;
-      aoa.push(rowNames);
-
-      const rowNips = new Array(totalCols).fill("");
-      rowNips[sigLeftCol] = appState.settings.kepalaNip;
-      rowNips[sigRightCol] = wali.nip;
-      aoa.push(rowNips);
-
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws["!cols"] = [
-        { wch: 5 }, { wch: 10 }, { wch: 14 }, { wch: 30 }, { wch: 5 },
-        ...cls.subjects.map(() => ({ wch: 6.5 })),
-        { wch: 9 }, { wch: 10 }, { wch: 10 }
-      ];
-      return ws;
-    }
-
-    function exportLeggerExcel(mode) {
+    function exportLeggerExcel() {
       if (typeof XLSX === "undefined") {
-        showToast("Library SheetJS belum siap.", "error");
+        showToast("Library Excel belum siap.", "error");
         return;
       }
+      const cls = getClassObj(appState.selectedKelas);
+      const subjects = cls.subjects || [];
+      const students = [...(cls.students || [])].sort((a, b) => a.peringkat - b.peringkat);
+      const wali = appState.waliKelas[appState.selectedKelas] || { nama: `Wali Kelas ${appState.selectedKelas}`, nip: "NIP. -" };
+
+      const sheetRows = [
+        [appState.settings.namaMadrasah],
+        [`LEGGER NILAI RAPOR DIGITAL MADRASAH (RDM) — KELAS ${cls.kelas}`],
+        [`Semester: ${appState.settings.semester} | Tahun Ajaran: ${appState.settings.tahunAjaran} | KKM: ${appState.settings.kkm}`],
+        [],
+        ["No", "NIS", "NISN", "Nama Siswa", "JK", ...subjects, "Jumlah", "Rata-rata", "Peringkat"]
+      ];
+
+      students.forEach((stu) => {
+        const subVals = subjects.map((sub) => Number(stu.scores?.[sub] || 0));
+        sheetRows.push([
+          stu.no,
+          stu.nis,
+          stu.nisn || "",
+          stu.nama,
+          stu.jk,
+          ...subVals,
+          stu.jumlah,
+          Number(stu.rataRata.toFixed(2)),
+          stu.peringkat
+        ]);
+      });
+
+      sheetRows.push([]);
+      sheetRows.push(["", "Mengetahui,", "", "", "", "", `${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}`]);
+      sheetRows.push(["", "Kepala Madrasah", "", "", "", "", `Wali Kelas ${cls.kelas}`]);
+      sheetRows.push([]);
+      sheetRows.push([]);
+      sheetRows.push(["", appState.settings.kepalaNama, "", "", "", "", wali.nama]);
+      sheetRows.push(["", appState.settings.kepalaNip, "", "", "", "", wali.nip]);
+
+      const ws = XLSX.utils.aoa_to_sheet(sheetRows);
       const wb = XLSX.utils.book_new();
-      if (mode === "all") {
-        ALL_SIX_CLASSES.forEach((k) => {
-          if (appState.leggerData[k] && appState.leggerData[k].students.length > 0) {
-            XLSX.utils.book_append_sheet(wb, buildClassWorksheet(appState.leggerData[k]), `Kelas_${k}`);
-          }
-        });
-        XLSX.writeFile(wb, `Rekap_Legger_RDM_Semua_Kelas_${appState.settings.tahunAjaran.replace(/\//g, "-")}.xlsx`);
-        showToast("File Excel semua kelas berhasil diunduh!", "success");
-      } else {
-        const k = appState.selectedKelas;
-        const cls = appState.leggerData[k];
-        if (!cls || cls.students.length === 0) {
-          showToast(`Data Kelas ${k} masih kosong.`, "error");
-          return;
-        }
-        XLSX.utils.book_append_sheet(wb, buildClassWorksheet(cls), `Legger_Kelas_${k}`);
-        XLSX.writeFile(wb, `Rekap_Legger_RDM_Kelas_${k}_${appState.settings.tahunAjaran.replace(/\//g, "-")}.xlsx`);
-        showToast(`File Excel Legger Kelas ${k} berhasil diunduh!`, "success");
-      }
+      XLSX.utils.book_append_sheet(wb, ws, `Legger_Kelas_${cls.kelas}`);
+      XLSX.writeFile(wb, `Legger_RDM_Kelas_${cls.kelas}_${appState.settings.semester}.xlsx`);
+      showToast(`File Excel Legger Kelas ${cls.kelas} berhasil diunduh!`, "success");
     }
 
     function printLeggerNative() {
-      const k = appState.selectedKelas;
-      const cls = appState.leggerData[k];
-      if (!cls || !cls.students || cls.students.length === 0) {
-        showToast(`Data Kelas ${k} belum tersedia untuk dicetak.`, "error");
-        return;
-      }
-
-      const wali = appState.waliKelas[k] || { nama: `Wali Kelas ${k}`, nip: "NIP. -" };
-      const kkm = Number(appState.settings.kkm) || 75;
-      const sorted = getFilteredAndSortedStudents(cls);
       const printArea = document.getElementById("print-area");
+      const sourceCard = document.getElementById("legger-pdf-container");
+      if (!printArea || !sourceCard) return;
 
-      const headerSubjects = cls.subjects.map((s) => `<th style="border:1px solid #1e293b;padding:4px 2px;">${s}</th>`).join("");
-      const bodyRows = sorted
-        .map((stu) => {
-          const scoreCols = cls.subjects
-            .map((subj) => {
-              const v = Number(stu.scores[subj]) || 0;
-              return `<td style="border:1px solid #1e293b;padding:4px 2px;text-align:center;${v < kkm ? "background:#ffe4e6;color:#be123c;font-weight:700;" : ""}">${v}</td>`;
-            })
-            .join("");
-          return `
-            <tr>
-              <td style="border:1px solid #1e293b;padding:4px;text-align:center;">${stu.no}</td>
-              <td style="border:1px solid #1e293b;padding:4px;">${stu.nis}</td>
-              <td style="border:1px solid #1e293b;padding:4px;">${stu.nisn || "-"}</td>
-              <td style="border:1px solid #1e293b;padding:4px;font-weight:600;">${stu.nama}</td>
-              <td style="border:1px solid #1e293b;padding:4px;text-align:center;">${stu.jk}</td>
-              ${scoreCols}
-              <td style="border:1px solid #1e293b;padding:4px;text-align:center;font-weight:700;">${stu.jumlah}</td>
-              <td style="border:1px solid #1e293b;padding:4px;text-align:center;font-weight:700;">${stu.rataRata.toFixed(2)}</td>
-              <td style="border:1px solid #1e293b;padding:4px;text-align:center;font-weight:700;">${stu.peringkat}</td>
-            </tr>
-          `;
-        })
-        .join("");
-
-      printArea.innerHTML = `
-        <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;padding:12px;">
-          <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
-            <div style="font-size:11px;font-weight:700;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
-            <div style="font-size:15px;font-weight:800;">${appState.settings.namaMadrasah}</div>
-            <div style="font-size:10px;">${appState.settings.alamatMadrasah}</div>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:8px;">
-            <span>REKAP LEGGER RDM KELAS ${k}</span>
-            <span>Semester ${cls.semester} • Tahun Ajaran ${cls.tahunAjaran} • KKM: ${kkm}</span>
-          </div>
-          <table style="width:100%;border-collapse:collapse;font-size:10px;">
-            <thead>
-              <tr style="background:#e2e8f0;">
-                <th style="border:1px solid #1e293b;padding:4px;">No</th>
-                <th style="border:1px solid #1e293b;padding:4px;">NIS</th>
-                <th style="border:1px solid #1e293b;padding:4px;">NISN</th>
-                <th style="border:1px solid #1e293b;padding:4px;text-align:left;">Nama Siswa</th>
-                <th style="border:1px solid #1e293b;padding:4px;">JK</th>
-                ${headerSubjects}
-                <th style="border:1px solid #1e293b;padding:4px;">Jumlah</th>
-                <th style="border:1px solid #1e293b;padding:4px;">Rata2</th>
-                <th style="border:1px solid #1e293b;padding:4px;">Rank</th>
-              </tr>
-            </thead>
-            <tbody>${bodyRows}</tbody>
-          </table>
-          <div style="display:flex;justify-content:space-between;margin-top:20px;font-size:11px;padding:0 24px;">
-            <div>
-              <div>Mengetahui,</div>
-              <div style="font-weight:700;">Kepala Madrasah</div>
-              <div style="height:52px;"></div>
-              <div style="font-weight:800;text-decoration:underline;">${appState.settings.kepalaNama}</div>
-              <div>${appState.settings.kepalaNip}</div>
-            </div>
-            <div>
-              <div>${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}</div>
-              <div style="font-weight:700;">Wali Kelas ${k}</div>
-              <div style="height:52px;"></div>
-              <div style="font-weight:800;text-decoration:underline;">${wali.nama}</div>
-              <div>${wali.nip}</div>
-            </div>
-          </div>
-        </div>
-      `;
-
+      const wali = appState.waliKelas[appState.selectedKelas] || { nama: `Wali Kelas ${appState.selectedKelas}`, nip: "NIP. -" };
+      printArea.innerHTML = "";
       printArea.classList.remove("hidden");
+
+      const wrapper = el("div", "p-4 bg-white text-slate-900");
+      const header = el("div", "text-center border-b-2 border-slate-900 pb-3 mb-4");
+      header.appendChild(el("div", "text-base font-extrabold uppercase", appState.settings.namaMadrasah));
+      header.appendChild(el("div", "text-xs text-slate-600", appState.settings.alamatMadrasah));
+      header.appendChild(
+        el(
+          "div",
+          "text-sm font-bold mt-2 uppercase",
+          `REKAP LEGGER NILAI & PERINGKAT KELAS ${appState.selectedKelas} — SEMESTER ${appState.settings.semester} (${appState.settings.tahunAjaran})`
+        )
+      );
+
+      const tableClone = sourceCard.querySelector("table").cloneNode(true);
+      const sigClone = sourceCard.querySelector("#legger-signature-preview").cloneNode(true);
+
+      wrapper.appendChild(header);
+      wrapper.appendChild(tableClone);
+      wrapper.appendChild(sigClone);
+      printArea.appendChild(wrapper);
+
       window.print();
-      setTimeout(() => printArea.classList.add("hidden"), 400);
+      setTimeout(() => {
+        printArea.classList.add("hidden");
+        printArea.innerHTML = "";
+      }, 500);
     }
 
-    // =========================================================================
-    // PENGATURAN DATA PEJABAT / TTD & WALI KELAS (6 KELAS)
-    // =========================================================================
-    function renderSettingsForm() {
-      document.getElementById("set-nama-madrasah").value = appState.settings.namaMadrasah;
-      document.getElementById("set-alamat-madrasah").value = appState.settings.alamatMadrasah;
-      document.getElementById("set-tahun-ajaran").value = appState.settings.tahunAjaran;
-      document.getElementById("set-semester").value = appState.settings.semester;
-      document.getElementById("set-kkm").value = appState.settings.kkm;
-      document.getElementById("set-tempat-cetak").value = appState.settings.tempatCetak;
-      document.getElementById("set-tgl-masehi").value = appState.settings.tglMasehi;
-      document.getElementById("set-kepala-nama").value = appState.settings.kepalaNama;
-      document.getElementById("set-kepala-nip").value = appState.settings.kepalaNip;
-
-      const waliGrid = document.getElementById("settings-walikelas-grid");
-      waliGrid.innerHTML = ALL_SIX_CLASSES.map((k) => {
-        const w = appState.waliKelas[k] || { nama: "", nip: "" };
-        return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <div class="text-xs font-extrabold text-emerald-900">Wali Kelas ${k}</div>
-            <input type="text" data-wali-nama="${k}" value="${w.nama}" placeholder="Nama Wali Kelas ${k}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white" />
-            <input type="text" data-wali-nip="${k}" value="${w.nip}" placeholder="NIP Wali Kelas ${k}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-          </div>
-        `;
-      }).join("");
-    }
-
-    document.getElementById("form-settings").addEventListener("submit", function (e) {
-      e.preventDefault();
-      appState.settings.namaMadrasah = document.getElementById("set-nama-madrasah").value.trim();
-      appState.settings.alamatMadrasah = document.getElementById("set-alamat-madrasah").value.trim();
-      appState.settings.tahunAjaran = document.getElementById("set-tahun-ajaran").value.trim();
-      appState.settings.semester = document.getElementById("set-semester").value;
-      appState.settings.kkm = Math.max(0, Math.min(100, Number(document.getElementById("set-kkm").value) || 75));
-      appState.settings.tempatCetak = document.getElementById("set-tempat-cetak").value.trim() || "Banjarmasin";
-      appState.settings.tglMasehi = document.getElementById("set-tgl-masehi").value.trim();
-      appState.settings.kepalaNama = document.getElementById("set-kepala-nama").value.trim();
-      appState.settings.kepalaNip = document.getElementById("set-kepala-nip").value.trim();
-
-      document.querySelectorAll("[data-wali-nama]").forEach((inp) => {
-        const k = inp.getAttribute("data-wali-nama");
-        if (!appState.waliKelas[k]) appState.waliKelas[k] = { nama: "", nip: "" };
-        appState.waliKelas[k].nama = inp.value.trim();
-      });
-
-      document.querySelectorAll("[data-wali-nip]").forEach((inp) => {
-        const k = inp.getAttribute("data-wali-nip");
-        if (!appState.waliKelas[k]) appState.waliKelas[k] = { nama: "", nip: "" };
-        appState.waliKelas[k].nip = inp.value.trim();
-      });
-
-      if (!IS_PREVIEW && typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run.saveSettings(appState.settings, appState.waliKelas);
-      }
-
-      refreshAllUI();
-      closeModal("pejabat-modal");
-      showToast("Data Pejabat, TTD, Tempat, KKM & Wali Kelas berhasil disimpan!", "success");
-    });
-
-    // =========================================================================
-    // PROGRESSIVE WEB APP (PWA) MANIFEST, SERVICE WORKER & INSTALL PROMPT
-    // =========================================================================
-    // DOM BUILDER HELPER (MENCEGAH KONFLIK PARSER HTML DI DALAM SCRIPT)
-    // =========================================================================
-    function el(tag, className, text) {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (text !== undefined && text !== null) node.textContent = String(text);
-      return node;
-    }
-
-    // =========================================================================
-    // MODAL HELPERS & AUTH ADMIN
-    // =========================================================================
-    function openModal(id) {
-      document.getElementById(id).classList.remove("hidden");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
-    }
-
-    function openPejabatModal() {
-      if (!appState.user) {
-        showToast("Silakan masuk sebagai Admin terlebih dahulu untuk mengatur Data Pejabat & Wali Kelas.", "info");
-        openLoginModal();
-        return;
-      }
-      renderSettingsForm();
-      openModal("pejabat-modal");
-    }
-
-    function openUploadModal() {
-      if (!appState.user) {
-        showToast("Silakan masuk sebagai Admin terlebih dahulu untuk mengunggah file legger.", "info");
-        openLoginModal();
-        return;
-      }
-      renderImportSixClassesGrid();
-      openModal("upload-modal");
-    }
-
-    function openLoginModal() {
-      const badge = document.getElementById("mode-badge");
-      const demoBox = document.getElementById("preview-credentials-box");
-      badge.innerHTML = "";
-      if (IS_PREVIEW) {
-        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-amber-500 animate-pulse"));
-        badge.appendChild(document.createTextNode(" Mode Preview"));
-        demoBox.classList.remove("hidden");
-      } else {
-        badge.appendChild(el("span", "w-2 h-2 rounded-full bg-emerald-500"));
-        badge.appendChild(document.createTextNode(" Mode Produksi GAS"));
-        demoBox.classList.add("hidden");
-      }
-      openModal("login-modal");
-    }
-
-    function fillDemoLogin(user, pass) {
-      document.getElementById("login-username").value = user;
-      document.getElementById("login-password").value = pass;
-    }
-
-    function updateAdminHeaderState() {
-      const btnOpen = document.getElementById("btn-open-login");
-      const btnLogout = document.getElementById("btn-admin-logout");
-      const adminMenuGroup = document.getElementById("admin-menu-group");
-      if (appState.user) {
-        btnOpen.classList.add("hidden");
-        btnLogout.classList.remove("hidden");
-        btnLogout.classList.add("flex");
-        adminMenuGroup.classList.remove("hidden");
-        adminMenuGroup.classList.add("flex");
-      } else {
-        btnOpen.classList.remove("hidden");
-        btnLogout.classList.add("hidden");
-        btnLogout.classList.remove("flex");
-        adminMenuGroup.classList.add("hidden");
-        adminMenuGroup.classList.remove("flex");
-      }
-    }
-
-    function handleLogout() {
-      appState.user = null;
-      updateAdminHeaderState();
-      showToast("Keluar dari mode Admin.", "info");
-    }
-// ... existing code ... -->
     // =========================================================================
     // PENGATURAN DATA PEJABAT / TTD & WALI KELAS (6 KELAS)
     // =========================================================================
@@ -1802,7 +1866,7 @@
       });
     }
 
-    document.getElementById("form-settings").addEventListener("submit", function (e) {
+    document.getElementById("form-settings").addEventListener("submit", async function (e) {
       e.preventDefault();
       appState.settings.namaMadrasah = document.getElementById("set-nama-madrasah").value.trim();
       appState.settings.alamatMadrasah = document.getElementById("set-alamat-madrasah").value.trim();
@@ -1824,13 +1888,9 @@
         };
       });
 
-      if (!IS_PREVIEW && typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run.saveSettings(appState.settings, appState.waliKelas);
-      }
-
       refreshAllUI();
       closeModal("pejabat-modal");
-      showToast("Data Pejabat, TTD, Kepala Madrasah & Wali Kelas berhasil disimpan!", "success");
+      await saveSettingsToFirestore(appState.settings, appState.waliKelas, false);
     });
 
     // =========================================================================
@@ -1871,7 +1931,7 @@
 
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
           const swCode = [
-            "const CACHE_NAME = 'rdm-legger-v1';",
+            "const CACHE_NAME = 'rdm-legger-v2';",
             "self.addEventListener('install', (e) => { self.skipWaiting(); });",
             "self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });",
             "self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });"
@@ -1908,13 +1968,50 @@
           });
         }
       } catch (err) {
-        console.warn('PWA setup skipped:', err);
+        // Ignore PWA setup errors in sandboxed iframes
       }
     }
 
-    window.onload = function () {
+    // =========================================================================
+    // INITIALIZATION & GLOBAL EXPORTS
+    // =========================================================================
+    async function initApp() {
+      setupPwa();
+      const loadedLocal = loadStateFromLocal();
+      if (!loadedLocal) {
+        appState.leggerData = JSON.parse(JSON.stringify(DUMMY_LEGGER_DATA));
+      }
+      applyRankingRuleAllClasses();
+      refreshAllUI();
+
+      const authedUser = await initFirebaseAndAuth();
+      if (authedUser) {
+        startFirestoreListeners();
+      }
+    }
+
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.openPejabatModal = openPejabatModal;
+    window.openUploadModal = openUploadModal;
+    window.openLoginModal = openLoginModal;
+    window.fillDemoLogin = fillDemoLogin;
+    window.handleLogout = handleLogout;
+    window.selectKelas = selectKelas;
+    window.onTieRuleChange = onTieRuleChange;
+    window.renderLeggerTable = renderLeggerTable;
+    window.exportLeggerExcel = exportLeggerExcel;
+    window.printLeggerNative = printLeggerNative;
+    window.triggerSingleClassUpload = triggerSingleClassUpload;
+    window.handleSingleClassUpload = handleSingleClassUpload;
+    window.handleExcelUpload = handleExcelUpload;
+    window.addWaliKelasRow = addWaliKelasRow;
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
       initApp();
-    };
+    }
   </script>
 </body>
 </html>
