@@ -587,9 +587,6 @@
               <option value="rank_desc">Peringkat Terendah</option>
               <option value="name_asc">Nama Siswa (A → Z)</option>
               <option value="name_desc">Nama Siswa (Z → A)</option>
-              <option value="no">Nomor Urut Absen</option>
-              <option value="only_top3">Filter: Juara 1, 2, 3</option>
-              <option value="only_below_kkm">Filter: Nilai &lt; KKM</option>
             </select>
           </div>
         </div>
@@ -1531,22 +1528,15 @@
           const matchNisn = String(s.nisn || "").toLowerCase().includes(query);
           if (!matchName && !matchNis && !matchNisn) return false;
         }
-        if (sortBy === "only_top3" && s.peringkat > 3) return false;
-        if (sortBy === "only_below_kkm") {
-          const hasBelow = allSubjects.some((sub) => Number(s.scores[sub] || 0) < kkmVal);
-          if (!hasBelow) return false;
-        }
         return true;
       });
 
       rows.sort((a, b) => {
-        if (sortBy === "rank_asc" || sortBy === "only_top3" || sortBy === "only_below_kkm") {
-          return a.peringkat - b.peringkat || a.no - b.no;
-        }
+        if (sortBy === "rank_asc") return a.peringkat - b.peringkat || a.no - b.no;
         if (sortBy === "rank_desc") return b.peringkat - a.peringkat || b.no - a.no;
         if (sortBy === "name_asc") return a.nama.localeCompare(b.nama, "id");
         if (sortBy === "name_desc") return b.nama.localeCompare(a.nama, "id");
-        return a.no - b.no;
+        return a.peringkat - b.peringkat || a.no - b.no;
       });
 
       if (titleEl) {
