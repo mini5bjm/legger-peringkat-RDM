@@ -87,6 +87,68 @@
         display: none !important;
       }
     }
+
+    /* Pembekuan kolom No s/d JK pada tabel depan */
+    @media (min-width: 640px) {
+      .freeze-col-no {
+        position: sticky;
+        left: 0px;
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+      }
+      .freeze-col-name {
+        position: sticky;
+        left: 44px;
+        width: 190px;
+        min-width: 190px;
+        max-width: 190px;
+      }
+      .freeze-col-nis {
+        position: sticky;
+        left: 234px;
+        width: 105px;
+        min-width: 105px;
+        max-width: 105px;
+      }
+      .freeze-col-jk {
+        position: sticky;
+        left: 339px;
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+        box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.2);
+      }
+      .freeze-col-summary {
+        position: sticky;
+        left: 0px;
+        z-index: 10;
+        box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.14);
+      }
+    }
+    @media (max-width: 639px) {
+      .freeze-col-no {
+        position: sticky;
+        left: 0px;
+        width: 36px;
+        min-width: 36px;
+        max-width: 36px;
+      }
+      .freeze-col-name {
+        position: sticky;
+        left: 36px;
+        width: 145px;
+        min-width: 145px;
+        max-width: 145px;
+        box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.2);
+      }
+    }
+    .freeze-th {
+      z-index: 20;
+    }
+    .freeze-td {
+      z-index: 10;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-700 selection:text-white">
@@ -130,6 +192,27 @@
       </div>
 
       <form id="form-settings" class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="set-logo-preview" class="w-14 h-14 rounded-xl bg-white border border-emerald-200 flex items-center justify-center overflow-hidden shrink-0 text-[10px] font-bold text-slate-400">
+              Logo
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold text-emerald-950">Logo Sekolah / Madrasah (Cetak A4)</h4>
+              <p class="text-[11px] text-slate-600 mt-0.5">Logo akan ditempel pada bagian judul/kop cetak A4. Format PNG/JPG/WebP.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <input type="file" id="set-logo-input" accept="image/*" class="hidden" onchange="handleLogoFileChange(event)" />
+            <button type="button" onclick="document.getElementById('set-logo-input').click()" class="px-3.5 py-2 rounded-xl bg-[#024b30] hover:bg-emerald-800 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+              Upload Logo
+            </button>
+            <button type="button" id="btn-remove-logo" onclick="removeSchoolLogo()" class="hidden px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition cursor-pointer">
+              Hapus
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-700 mb-1">Nama Madrasah / Sekolah</label>
@@ -741,7 +824,8 @@
         tempatCetak: "Banjarmasin",
         kepalaNama: "Irma Sari Yulianti, S.Ag",
         kepalaNip: "NIP. 19710727 199203 2001",
-        tglMasehi: "19 Desember 2026"
+        tglMasehi: "19 Desember 2026",
+        logoSekolah: ""
       },
       waliKelas: {
         I: { nama: "Wali Kelas I, S.Pd", nip: "NIP. -" },
@@ -1376,30 +1460,18 @@
       if (groupFilter === "UMUM") visibleSubjects = umumCols;
       if (groupFilter === "MULOK") visibleSubjects = mulokCols;
 
-      // Build 2-row grouped header (seragam dengan tampilan cetak + bekukan No & Nama Siswa)
+      // Build 2-row grouped header (seragam dengan tampilan cetak + bekukan No s/d JK)
       thead.innerHTML = "";
       const tr1 = el("tr", "font-extrabold");
       const fixedCols = [
-        { label: "No", cls: "px-2 py-2.5 text-center", stickyLeft: "0px", width: "44px" },
-        { label: "Nama Siswa", cls: "px-3.5 py-2.5 text-left", stickyLeft: "44px", minWidth: "185px", shadow: true },
-        { label: "NISN / NIS", cls: "px-3 py-2.5 text-center", minWidth: "105px" },
-        { label: "JK", cls: "px-2.5 py-2.5 text-center", width: "44px" }
+        { label: "No", cls: "px-2 py-2.5 text-center freeze-col-no freeze-th" },
+        { label: "Nama Siswa", cls: "px-3.5 py-2.5 text-left freeze-col-name freeze-th" },
+        { label: "NISN / NIS", cls: "px-3 py-2.5 text-center freeze-col-nis freeze-th" },
+        { label: "JK", cls: "px-2.5 py-2.5 text-center freeze-col-jk freeze-th" }
       ];
       fixedCols.forEach((c) => {
         const th = el("th", `${c.cls} border-b border-r border-[#065f46] bg-[#024b30] text-white`, c.label);
         th.rowSpan = 2;
-        if (c.width) {
-          th.style.width = c.width;
-          th.style.minWidth = c.width;
-          th.style.maxWidth = c.width;
-        }
-        if (c.minWidth) th.style.minWidth = c.minWidth;
-        if (c.stickyLeft !== undefined) {
-          th.style.position = "sticky";
-          th.style.left = c.stickyLeft;
-          th.style.zIndex = "20";
-        }
-        if (c.shadow) th.style.boxShadow = "3px 0 6px -2px rgba(15, 23, 42, 0.22)";
         tr1.appendChild(th);
       });
 
@@ -1495,33 +1567,25 @@
         const tr = el("tr");
         tr.style.backgroundColor = rowBg;
 
-        const tdNo = el("td", "px-2 py-2.5 text-center font-semibold text-slate-700 border-b border-r border-slate-200", String(stu.no));
-        tdNo.style.position = "sticky";
-        tdNo.style.left = "0px";
-        tdNo.style.zIndex = "10";
+        const tdNo = el("td", "px-2 py-2.5 text-center font-semibold text-slate-700 border-b border-r border-slate-200 freeze-col-no freeze-td", String(stu.no));
         tdNo.style.backgroundColor = rowBg;
-        tdNo.style.width = "44px";
-        tdNo.style.minWidth = "44px";
-        tdNo.style.maxWidth = "44px";
         tr.appendChild(tdNo);
 
-        const tdName = el("td", "px-3.5 py-2.5 font-bold border-b border-r border-slate-200");
+        const tdName = el("td", "px-3.5 py-2.5 font-bold border-b border-r border-slate-200 freeze-col-name freeze-td");
         tdName.textContent = stu.nama;
-        tdName.style.position = "sticky";
-        tdName.style.left = "44px";
-        tdName.style.zIndex = "10";
         tdName.style.backgroundColor = rowBg;
-        tdName.style.minWidth = "185px";
         tdName.style.color = theme ? theme.nameColor : "#0f172a";
-        tdName.style.boxShadow = "3px 0 6px -2px rgba(15, 23, 42, 0.12)";
         tr.appendChild(tdName);
 
-        const tdIds = el("td", "px-3 py-2 text-center font-mono text-[11px] border-b border-r border-slate-200");
+        const tdIds = el("td", "px-3 py-2 text-center font-mono text-[11px] border-b border-r border-slate-200 freeze-col-nis freeze-td");
+        tdIds.style.backgroundColor = rowBg;
         tdIds.appendChild(el("div", "text-slate-800 font-semibold leading-tight", stu.nisn || "-"));
         tdIds.appendChild(el("div", "text-[10px] text-slate-500 leading-tight mt-0.5", stu.nis || "-"));
         tr.appendChild(tdIds);
 
-        tr.appendChild(el("td", "px-2.5 py-2.5 text-center font-semibold text-slate-700 border-b border-r border-slate-200", stu.jk));
+        const tdJk = el("td", "px-2.5 py-2.5 text-center font-semibold text-slate-700 border-b border-r border-slate-200 freeze-col-jk freeze-td", stu.jk);
+        tdJk.style.backgroundColor = rowBg;
+        tr.appendChild(tdJk);
 
         visibleSubjects.forEach((sub) => {
           const val = Number(stu.scores[sub] || 0);
@@ -1571,8 +1635,9 @@
         const trFoot = el("tr", "font-extrabold");
         trFoot.style.backgroundColor = bg;
 
-        const tdFootLabel = el("td", "px-3.5 py-2.5 text-center uppercase text-[11px] tracking-wider", label);
+        const tdFootLabel = el("td", "px-3.5 py-2.5 text-center uppercase text-[11px] tracking-wider freeze-col-summary", label);
         tdFootLabel.colSpan = 4;
+        tdFootLabel.style.backgroundColor = bg;
         tdFootLabel.style.color = labelColor;
         tdFootLabel.style.borderBottom = `1px solid ${borderColor}`;
         tdFootLabel.style.borderRight = `1px solid ${borderColor}`;
@@ -1684,12 +1749,80 @@
     // =========================================================================
     // MODAL 1: DATA PEJABAT / TTD & WALI KELAS (ADMIN ONLY)
     // =========================================================================
+    let pendingLogoDataUrl = "";
+
+    function renderLogoPreviewBox(dataUrl) {
+      const preview = document.getElementById("set-logo-preview");
+      const removeBtn = document.getElementById("btn-remove-logo");
+      if (!preview) return;
+      preview.innerHTML = "";
+      if (dataUrl) {
+        const img = document.createElement("img");
+        img.src = dataUrl;
+        img.alt = "Logo Sekolah";
+        img.className = "w-full h-full object-contain p-1";
+        preview.appendChild(img);
+        if (removeBtn) removeBtn.classList.remove("hidden");
+      } else {
+        preview.textContent = "Logo";
+        if (removeBtn) removeBtn.classList.add("hidden");
+      }
+    }
+
+    function handleLogoFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("File logo harus berupa gambar (PNG/JPG/WebP).", "error");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 180;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let compressed = canvas.toDataURL("image/png");
+          if (compressed.length > 140000) {
+            compressed = canvas.toDataURL("image/webp", 0.85);
+          }
+          pendingLogoDataUrl = compressed;
+          renderLogoPreviewBox(pendingLogoDataUrl);
+          showToast("Logo sekolah siap. Klik Simpan untuk menerapkan pada cetak A4.", "success");
+        };
+        img.onerror = () => {
+          showToast("Gagal membaca gambar logo.", "error");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function removeSchoolLogo() {
+      pendingLogoDataUrl = "";
+      renderLogoPreviewBox("");
+      showToast("Logo dihapus. Klik Simpan untuk menerapkan.", "info");
+    }
+
     function openPejabatModal() {
       if (!appState.user || appState.user.role !== "admin") {
         showToast("Silakan Masuk Admin terlebih dahulu untuk mengatur Data Pejabat / TTD.", "info");
         openLoginModal();
         return;
       }
+      pendingLogoDataUrl = appState.settings.logoSekolah || "";
+      renderLogoPreviewBox(pendingLogoDataUrl);
       document.getElementById("set-nama-madrasah").value = appState.settings.namaMadrasah;
       document.getElementById("set-tempat-cetak").value = appState.settings.tempatCetak;
       document.getElementById("set-alamat-madrasah").value = appState.settings.alamatMadrasah;
@@ -1778,6 +1911,7 @@
       appState.settings.tglMasehi = document.getElementById("set-tgl-masehi").value.trim();
       appState.settings.kepalaNama = document.getElementById("set-kepala-nama").value.trim();
       appState.settings.kepalaNip = document.getElementById("set-kepala-nip").value.trim();
+      appState.settings.logoSekolah = pendingLogoDataUrl || "";
 
       const cards = document.querySelectorAll("#settings-walikelas-grid .wali-row-card");
       cards.forEach((card) => {
@@ -2096,7 +2230,7 @@
       wrapper.style.color = "#0f172a";
       wrapper.style.backgroundColor = "#ffffff";
 
-      // Kop Madrasah
+      // Kop Madrasah (dengan logo sekolah jika tersedia)
       const kopTitle = el("div", "", appState.settings.namaMadrasah);
       kopTitle.style.textAlign = "center";
       kopTitle.style.fontWeight = "800";
@@ -2105,15 +2239,57 @@
       kopTitle.style.letterSpacing = "0.03em";
       kopTitle.style.lineHeight = "1.2";
       kopTitle.style.color = "#024b30";
-      wrapper.appendChild(kopTitle);
 
       const kopAddr = el("div", "", appState.settings.alamatMadrasah);
       kopAddr.style.textAlign = "center";
       kopAddr.style.fontSize = "9.5px";
-      kopAddr.style.marginBottom = "6px";
       kopAddr.style.lineHeight = "1.25";
       kopAddr.style.color = "#475569";
-      wrapper.appendChild(kopAddr);
+
+      let printLogoImg = null;
+      if (appState.settings.logoSekolah) {
+        const kopRow = el("div", "");
+        kopRow.style.display = "flex";
+        kopRow.style.alignItems = "center";
+        kopRow.style.justifyContent = "space-between";
+        kopRow.style.gap = "12px";
+        kopRow.style.marginBottom = "6px";
+
+        const logoBox = el("div", "");
+        logoBox.style.width = "46px";
+        logoBox.style.height = "46px";
+        logoBox.style.flexShrink = "0";
+        logoBox.style.display = "flex";
+        logoBox.style.alignItems = "center";
+        logoBox.style.justifyContent = "center";
+
+        printLogoImg = document.createElement("img");
+        printLogoImg.src = appState.settings.logoSekolah;
+        printLogoImg.alt = "Logo Sekolah";
+        printLogoImg.style.maxWidth = "46px";
+        printLogoImg.style.maxHeight = "46px";
+        printLogoImg.style.objectFit = "contain";
+        logoBox.appendChild(printLogoImg);
+
+        const kopCenter = el("div", "");
+        kopCenter.style.flex = "1";
+        kopCenter.style.textAlign = "center";
+        kopCenter.appendChild(kopTitle);
+        kopCenter.appendChild(kopAddr);
+
+        const rightSpacer = el("div", "");
+        rightSpacer.style.width = "46px";
+        rightSpacer.style.flexShrink = "0";
+
+        kopRow.appendChild(logoBox);
+        kopRow.appendChild(kopCenter);
+        kopRow.appendChild(rightSpacer);
+        wrapper.appendChild(kopRow);
+      } else {
+        kopAddr.style.marginBottom = "6px";
+        wrapper.appendChild(kopTitle);
+        wrapper.appendChild(kopAddr);
+      }
 
       // Banner Judul Berwarna
       const titleBanner = el(
@@ -2519,19 +2695,27 @@
       printArea.appendChild(wrapper);
       printArea.classList.remove("hidden");
 
-      // Pastikan seluruh konten muat dalam 1 halaman A4 Landscape
-      wrapper.style.zoom = "1";
-      wrapper.style.width = "1040px";
-      const maxSinglePageHeight = 705;
-      const contentHeight = wrapper.scrollHeight;
-      wrapper.style.width = "";
-      if (contentHeight > maxSinglePageHeight) {
-        const scale = Math.max(0.55, Number((maxSinglePageHeight / contentHeight).toFixed(3)));
-        wrapper.style.zoom = String(scale);
-      }
+      const executePrint = () => {
+        // Pastikan seluruh konten muat dalam 1 halaman A4 Landscape
+        wrapper.style.zoom = "1";
+        wrapper.style.width = "1040px";
+        const maxSinglePageHeight = 705;
+        const contentHeight = wrapper.scrollHeight;
+        wrapper.style.width = "";
+        if (contentHeight > maxSinglePageHeight) {
+          const scale = Math.max(0.55, Number((maxSinglePageHeight / contentHeight).toFixed(3)));
+          wrapper.style.zoom = String(scale);
+        }
 
-      window.print();
-      printArea.classList.add("hidden");
+        window.print();
+        printArea.classList.add("hidden");
+      };
+
+      if (printLogoImg && typeof printLogoImg.decode === "function") {
+        printLogoImg.decode().catch(() => {}).finally(executePrint);
+      } else {
+        executePrint();
+      }
     }
 
     // =========================================================================
@@ -2626,6 +2810,8 @@
     window.openModal = openModal;
     window.closeModal = closeModal;
     window.openPejabatModal = openPejabatModal;
+    window.handleLogoFileChange = handleLogoFileChange;
+    window.removeSchoolLogo = removeSchoolLogo;
     window.openUploadModal = openUploadModal;
     window.openLoginModal = openLoginModal;
     window.togglePasswordVisibility = togglePasswordVisibility;
