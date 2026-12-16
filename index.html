@@ -1240,27 +1240,26 @@
 
     function computeRanksForClass(classObj) {
       if (!classObj || !classObj.students) return;
+      const isSequential = appState.tieRule === "sequential";
       const subjects = classObj.subjects || [];
       const kkmVal = Number(appState.settings.kkm) || 75;
 
       const sorted = [...classObj.students].sort((a, b) => {
         if (b.jumlah !== a.jumlah) return b.jumlah - a.jumlah;
-        if (b.rataRata !== a.rataRata) return b.rataRata - a.rataRata;
-        const aBelow = countBelowKkm(a, subjects, kkmVal);
-        const bBelow = countBelowKkm(b, subjects, kkmVal);
-        if (aBelow !== bBelow) return aBelow - bBelow;
+        if (isSequential) {
+          if (b.rataRata !== a.rataRata) return b.rataRata - a.rataRata;
+          const aBelow = countBelowKkm(a, subjects, kkmVal);
+          const bBelow = countBelowKkm(b, subjects, kkmVal);
+          if (aBelow !== bBelow) return aBelow - bBelow;
+        }
         return a.no - b.no;
       });
       sorted.forEach((stu, idx) => {
-        if (appState.tieRule === "sequential") {
+        if (isSequential) {
           stu.peringkat = idx + 1;
         } else {
-          const prev = idx > 0 ? sorted[idx - 1] : null;
-          const sameTotal = prev && stu.jumlah === prev.jumlah && stu.rataRata === prev.rataRata;
-          const sameBelowKkm =
-            prev && countBelowKkm(stu, subjects, kkmVal) === countBelowKkm(prev, subjects, kkmVal);
-          if (sameTotal && sameBelowKkm) {
-            stu.peringkat = prev.peringkat;
+          if (idx > 0 && stu.jumlah === sorted[idx - 1].jumlah) {
+            stu.peringkat = sorted[idx - 1].peringkat;
           } else {
             stu.peringkat = idx + 1;
           }
