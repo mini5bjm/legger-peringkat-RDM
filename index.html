@@ -314,25 +314,56 @@
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Log Pemrosesan:</h4>
           <ul id="import-log-list" class="text-xs space-y-1 text-slate-700"></ul>
         </div>
+
+        <div class="pt-4 border-t border-slate-200 space-y-2.5">
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Sinkronisasi Antar Browser &amp; Backup Data</h4>
+            <p class="text-[11px] text-slate-500">Data lokal browser tidak otomatis berpindah jika gagal terkirim ke Firebase Cloud. Gunakan tombol di bawah untuk sinkron ke Cloud atau memindahkan data via file backup.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="syncAllLocalToFirestore()" class="px-3.5 py-2 rounded-xl bg-[#024b30] hover:bg-emerald-800 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+              Kirim Semua ke Cloud (Firebase)
+            </button>
+            <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+              Export Backup (.json)
+            </button>
+            <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)" />
+            <button type="button" onclick="document.getElementById('import-backup-input').click()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer">
+              Import Backup (.json)
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: LOGIN ADMIN (ON-DEMAND) ==================== -->
-  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 relative">
-      <button type="button" onclick="closeModal('login-modal')" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="Tutup">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-      </button>
+  <!-- ==================== HALAMAN LOGIN ADMIN (WAJIB MASUK) ==================== -->
+  <div id="login-page" class="min-h-screen bg-gradient-to-br from-[#024b30] via-[#054d34] to-[#022c22] flex items-center justify-center p-4 no-print">
+    <!-- Loading State Saat Cek Sesi Firebase -->
+    <div id="auth-loading-state" class="text-center text-white space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-base flex items-center justify-center mx-auto shadow-lg animate-pulse">
+        RDM
+      </div>
+      <p class="text-xs font-semibold text-emerald-100 tracking-wide">Memeriksa sesi login Admin...</p>
+    </div>
 
-      <div class="text-center mb-5">
-        <span id="mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 mb-2">
+    <!-- Card Login Admin -->
+    <div id="login-card" class="hidden w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-400/20 p-6 sm:p-8 relative overflow-hidden">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-[#024b30] text-amber-300 flex items-center justify-center mx-auto mb-3 shadow-md border border-emerald-400/30">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <span id="mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 mb-2">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           Firebase Authentication
         </span>
-        <h2 class="text-xl font-extrabold text-slate-900">Masuk Mode Admin</h2>
-        <p class="text-xs text-slate-500 mt-1">Gunakan akun Email &amp; Password yang terdaftar di Firebase Authentication.</p>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Login Admin Legger RDM</h1>
+        <p class="text-xs text-slate-500 mt-1">Masuk menggunakan Email &amp; Password Admin untuk mengakses dashboard dan mengelola data peringkat.</p>
       </div>
+
+      <div id="login-error-box" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
 
       <form id="login-form" class="space-y-4">
         <div>
@@ -358,11 +389,15 @@
           Masuk Admin
         </button>
       </form>
+
+      <p class="text-[11px] text-center text-slate-400 mt-5">
+        Raport Digital Madrasah • Akses khusus Admin Madrasah
+      </p>
     </div>
   </div>
 
   <!-- ==================== MAIN APPLICATION SHELL ==================== -->
-  <div id="app-shell" class="min-h-screen flex flex-col">
+  <div id="app-shell" class="hidden min-h-screen flex-col">
     <!-- Top Dark Forest Green Header Bar -->
     <header class="sticky top-0 z-30 bg-[#024b30] text-white shadow-md no-print">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -415,13 +450,9 @@
             <span>Cetak A4</span>
           </button>
 
-          <!-- 5. Masuk Admin -->
-          <button type="button" id="btn-open-login" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 transition shadow-xs cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <span>Masuk Admin</span>
-          </button>
-
-          <button type="button" id="btn-admin-logout" onclick="handleLogout()" class="hidden px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold items-center gap-1.5 transition cursor-pointer" title="Klik untuk keluar mode admin">
+          <!-- 5. Keluar Admin -->
+          <button type="button" id="btn-admin-logout" onclick="handleLogout()" class="hidden px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold items-center gap-1.5 transition cursor-pointer" title="Klik untuk keluar mode admin">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
             <span>Keluar Admin</span>
           </button>
         </div>
@@ -913,7 +944,7 @@
         db = getFirestore(firebaseApp);
         auth = getAuth(firebaseApp);
 
-        updateSyncBadge("online", `Firebase: ${firebaseConfig.projectId}`);
+        updateSyncBadge("connecting", `Menghubungkan: ${firebaseConfig.projectId}...`);
 
         onAuthStateChanged(auth, (user) => {
           if (user) {
@@ -925,28 +956,48 @@
               nama: user.displayName || user.email || "Operator RDM Madrasah",
               role: "admin"
             };
+            updateAdminHeaderState();
+            refreshAllUI();
+            if (db) {
+              startFirestoreListeners();
+            }
           } else {
             firebaseUser = null;
             firebaseUserId = "";
             appState.user = null;
+            if (unsubConfig) {
+              unsubConfig();
+              unsubConfig = null;
+            }
+            if (unsubLegger) {
+              unsubLegger();
+              unsubLegger = null;
+            }
+            updateAdminHeaderState();
           }
-          updateAdminHeaderState();
         });
 
         return true;
       } catch (err) {
         console.warn("Firebase init error:", err);
         updateSyncBadge("error", "Gagal Inisialisasi Firebase");
+        updateAdminHeaderState();
         return false;
       }
     }
 
     async function saveSettingsToFirestore(settingsObj, waliKelasMap, silent = false) {
-      if (!db || !firebaseUser) return false;
+      if (!db || !firebaseUser) {
+        if (!silent) {
+          showToast("Tersimpan lokal di browser ini saja (belum login Firebase Admin).", "info");
+        }
+        return false;
+      }
       try {
         const configCol = collection(db, "artifacts", appId, "public", "data", "rdm_config");
         await setDoc(doc(configCol, "settings"), {
           ...settingsObj,
+          tieRule: appState.tieRule,
           updatedAt: serverTimestamp(),
           updatedBy: firebaseUserId
         }, { merge: true });
@@ -958,13 +1009,14 @@
         }, { merge: true });
 
         if (!silent) {
-          showToast("Pengaturan pejabat & wali kelas tersimpan ke Firebase!", "success");
+          showToast("Pengaturan pejabat & wali kelas tersimpan ke Firebase Cloud!", "success");
         }
         return true;
       } catch (err) {
         console.warn("Gagal simpan settings ke Firestore:", err);
+        updateSyncBadge("error", "Gagal Simpan ke Cloud (Cek Rules)");
         if (!silent) {
-          showToast("Gagal menyimpan ke Firestore: periksa Rules Firebase Console.", "error");
+          showToast("Gagal menyimpan ke Firebase Cloud: periksa Rules Firestore di Firebase Console.", "error");
         }
         return false;
       }
@@ -991,6 +1043,7 @@
         return true;
       } catch (err) {
         console.warn(`Gagal simpan Kelas ${kelasKey} ke Firestore:`, err);
+        updateSyncBadge("error", "Gagal Simpan ke Cloud (Cek Rules)");
         if (!silent) {
           showToast(`Gagal simpan Kelas ${kelasKey} ke Firestore: pastikan Rules sudah dipublikasikan.`, "error");
         }
@@ -999,20 +1052,35 @@
     }
 
     async function seedInitialLeggerToFirestore() {
-      if (!db || !firebaseUser) return;
+      if (!db || !firebaseUser) return false;
+      let allOk = true;
       for (const k of Object.keys(appState.leggerData)) {
-        await saveClassToFirestore(k, appState.leggerData[k], true);
+        const ok = await saveClassToFirestore(k, appState.leggerData[k], true);
+        if (!ok) allOk = false;
       }
-      await saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
+      const cfgOk = await saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
+      return allOk && cfgOk;
     }
 
+    let firestoreErrorNotified = false;
     function startFirestoreListeners() {
       if (!db) return;
 
+      if (unsubConfig) {
+        unsubConfig();
+        unsubConfig = null;
+      }
+      if (unsubLegger) {
+        unsubLegger();
+        unsubLegger = null;
+      }
+
+      const projectLabel = (firebaseApp && firebaseApp.options && firebaseApp.options.projectId) || "Firebase";
       const configColRef = collection(db, "artifacts", appId, "public", "data", "rdm_config");
       unsubConfig = onSnapshot(
         configColRef,
         async (snapshot) => {
+          updateSyncBadge("online", `Cloud Tersinkron (${projectLabel})`);
           if (snapshot.empty) {
             if (firebaseUser) {
               await saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
@@ -1022,8 +1090,11 @@
           snapshot.forEach((docSnap) => {
             const data = docSnap.data();
             if (docSnap.id === "settings") {
-              const { updatedAt, updatedBy, ...cleanSettings } = data;
+              const { updatedAt, updatedBy, tieRule, ...cleanSettings } = data;
               appState.settings = { ...appState.settings, ...cleanSettings };
+              if (tieRule === "standard" || tieRule === "sequential") {
+                appState.tieRule = tieRule;
+              }
             } else if (docSnap.id === "wali_kelas" && data.waliKelasMap) {
               appState.waliKelas = { ...appState.waliKelas, ...data.waliKelasMap };
             }
@@ -1034,6 +1105,12 @@
         },
         (error) => {
           console.warn("Firestore config listener warning:", error);
+          const locked = error && error.code === "permission-denied";
+          updateSyncBadge("error", locked ? "Cloud Terkunci (Login / Cek Rules)" : "Gagal Sinkron Cloud");
+          if (locked && !firestoreErrorNotified) {
+            firestoreErrorNotified = true;
+            showToast("Firestore belum bisa dibaca di browser ini (permission-denied). Masuk Admin atau periksa Rules Firebase.", "error");
+          }
         }
       );
 
@@ -1041,6 +1118,7 @@
       unsubLegger = onSnapshot(
         leggerColRef,
         async (snapshot) => {
+          updateSyncBadge("online", `Cloud Tersinkron (${projectLabel})`);
           if (snapshot.empty) {
             if (firebaseUser) {
               await seedInitialLeggerToFirestore();
@@ -1074,6 +1152,8 @@
         },
         (error) => {
           console.warn("Firestore legger listener warning:", error);
+          const locked = error && error.code === "permission-denied";
+          updateSyncBadge("error", locked ? "Cloud Terkunci (Login / Cek Rules)" : "Gagal Sinkron Cloud");
         }
       );
     }
@@ -1113,16 +1193,43 @@
     }
 
     // =========================================================================
-    // AUTHENTICATION MODAL & ADMIN SESSION (FIREBASE EMAIL/PASSWORD)
+    // HALAMAN LOGIN ADMIN & SESI AUTHENTICATION (FIREBASE EMAIL/PASSWORD)
     // =========================================================================
-    function openLoginModal() {
+    function showLoginPage(errorMsg = "") {
+      const loginPage = document.getElementById("login-page");
+      const loadingState = document.getElementById("auth-loading-state");
+      const loginCard = document.getElementById("login-card");
+      const appShell = document.getElementById("app-shell");
+      const errBox = document.getElementById("login-error-box");
+
+      if (appShell) {
+        appShell.classList.add("hidden");
+        appShell.classList.remove("flex");
+      }
+      if (loginPage) loginPage.classList.remove("hidden");
+      if (loadingState) loadingState.classList.add("hidden");
+      if (loginCard) loginCard.classList.remove("hidden");
+
       const badge = document.getElementById("mode-badge");
       if (badge) {
         badge.innerHTML = "";
         badge.appendChild(el("span", "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"));
-        badge.appendChild(document.createTextNode(auth ? " Firebase Email & Password" : " Database Lokal / GAS"));
+        badge.appendChild(document.createTextNode(auth ? " Firebase Email & Password" : " Firebase Auth Belum Siap"));
       }
-      openModal("login-modal");
+
+      if (errBox) {
+        if (errorMsg) {
+          errBox.textContent = errorMsg;
+          errBox.classList.remove("hidden");
+        } else {
+          errBox.textContent = "";
+          errBox.classList.add("hidden");
+        }
+      }
+    }
+
+    function openLoginModal() {
+      showLoginPage();
     }
 
     function togglePasswordVisibility() {
@@ -1140,23 +1247,36 @@
     }
 
     function updateAdminHeaderState() {
-      const btnLogin = document.getElementById("btn-open-login");
+      const loginPage = document.getElementById("login-page");
+      const appShell = document.getElementById("app-shell");
       const btnLogout = document.getElementById("btn-admin-logout");
       const adminMenuGroup = document.getElementById("admin-menu-group");
-      if (!btnLogin || !btnLogout || !adminMenuGroup) return;
 
       if (appState.user && appState.user.role === "admin") {
-        btnLogin.classList.add("hidden");
-        btnLogout.classList.remove("hidden");
-        btnLogout.classList.add("flex");
-        adminMenuGroup.classList.remove("hidden");
-        adminMenuGroup.classList.add("flex");
+        if (loginPage) loginPage.classList.add("hidden");
+        if (appShell) {
+          appShell.classList.remove("hidden");
+          appShell.classList.add("flex");
+        }
+        if (btnLogout) {
+          btnLogout.classList.remove("hidden");
+          btnLogout.classList.add("flex");
+          btnLogout.title = `Masuk sebagai ${appState.user.email} — Klik untuk keluar`;
+        }
+        if (adminMenuGroup) {
+          adminMenuGroup.classList.remove("hidden");
+          adminMenuGroup.classList.add("flex");
+        }
       } else {
-        btnLogin.classList.remove("hidden");
-        btnLogout.classList.add("hidden");
-        btnLogout.classList.remove("flex");
-        adminMenuGroup.classList.add("hidden");
-        adminMenuGroup.classList.remove("flex");
+        showLoginPage();
+        if (btnLogout) {
+          btnLogout.classList.add("hidden");
+          btnLogout.classList.remove("flex");
+        }
+        if (adminMenuGroup) {
+          adminMenuGroup.classList.add("hidden");
+          adminMenuGroup.classList.remove("flex");
+        }
       }
     }
 
@@ -1168,11 +1288,19 @@
       } catch (e) {
         // Ignore signOut error
       }
+      if (unsubConfig) {
+        unsubConfig();
+        unsubConfig = null;
+      }
+      if (unsubLegger) {
+        unsubLegger();
+        unsubLegger = null;
+      }
       appState.user = null;
       firebaseUser = null;
       firebaseUserId = "";
       updateAdminHeaderState();
-      showToast("Keluar dari mode Admin.", "info");
+      showToast("Berhasil keluar dari halaman Admin.", "info");
     }
 
     document.getElementById("login-form").addEventListener("submit", async function (e) {
@@ -1180,6 +1308,9 @@
       const email = document.getElementById("login-username").value.trim();
       const password = document.getElementById("login-password").value;
       const btn = document.getElementById("btn-login-submit");
+      const errBox = document.getElementById("login-error-box");
+
+      if (errBox) errBox.classList.add("hidden");
 
       if (!email || !password) {
         showToast("Email dan password wajib diisi.", "error");
@@ -1204,9 +1335,10 @@
           nama: cred.user.displayName || cred.user.email || "Operator RDM Madrasah",
           role: "admin"
         };
-        updateAdminHeaderState();
-        closeModal("login-modal");
         document.getElementById("login-password").value = "";
+        updateAdminHeaderState();
+        refreshAllUI();
+        if (db && !unsubConfig && !unsubLegger) startFirestoreListeners();
         showToast(`Berhasil masuk sebagai ${appState.user.email}`, "success");
       } catch (err) {
         let msg = "Gagal masuk: periksa kembali email dan password Anda.";
@@ -1220,6 +1352,10 @@
           msg = `Domain (${window.location.hostname}) belum terdaftar di Authorized Domains Firebase Console.`;
         } else if (err.code === "auth/too-many-requests") {
           msg = "Terlalu banyak percobaan login. Tunggu beberapa saat lalu coba lagi.";
+        }
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove("hidden");
         }
         showToast(msg, "error");
       } finally {
@@ -1277,6 +1413,9 @@
       applyRankingRuleAllClasses();
       saveStateToLocal();
       refreshAllUI();
+      if (firebaseUser) {
+        saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
+      }
     }
 
     function selectKelas(k) {
@@ -1287,6 +1426,10 @@
     }
 
     function refreshAllUI() {
+      const tieSel = document.getElementById("tie-rule-select");
+      if (tieSel && tieSel.value !== appState.tieRule) {
+        tieSel.value = appState.tieRule;
+      }
       renderIdentityBar();
       renderPodiumCards();
       renderKpiCards();
@@ -2025,6 +2168,7 @@
       logBox.classList.remove("hidden");
       logList.innerHTML = "";
 
+      let cloudErrorCount = 0;
       for (const file of files) {
         try {
           const buf = await file.arrayBuffer();
@@ -2038,13 +2182,16 @@
           appState.leggerData[parsed.kelas] = parsed;
           computeRanksForClass(appState.leggerData[parsed.kelas]);
           saveStateToLocal();
-          await saveClassToFirestore(parsed.kelas, parsed, true);
+          const savedCloud = await saveClassToFirestore(parsed.kelas, parsed, true);
+          if (!savedCloud) cloudErrorCount += 1;
 
           logList.appendChild(
             el(
               "li",
-              "text-emerald-700 font-semibold",
-              `✓ ${file.name} → Kelas ${parsed.kelas} (${parsed.students.length} siswa, ${parsed.subjects.length} mapel) berhasil dimuat.`
+              savedCloud ? "text-emerald-700 font-semibold" : "text-amber-700 font-semibold",
+              savedCloud
+                ? `✓ ${file.name} → Kelas ${parsed.kelas} (${parsed.students.length} siswa, ${parsed.subjects.length} mapel) tersimpan lokal & Cloud.`
+                : `⚠ ${file.name} → Kelas ${parsed.kelas} hanya tersimpan lokal browser ini (gagal kirim ke Firebase Cloud).`
             )
           );
           selectKelas(parsed.kelas);
@@ -2055,7 +2202,80 @@
 
       renderSixClassesStatusGrid();
       refreshAllUI();
-      showToast("Proses unggah file legger RDM selesai!", "success");
+      if (cloudErrorCount > 0) {
+        showToast("Data dimuat lokal, tetapi gagal sinkron ke Firebase Cloud (periksa login / Rules Firestore).", "error");
+      } else {
+        showToast("Proses unggah file legger RDM & sinkron Cloud selesai!", "success");
+      }
+    }
+
+    async function syncAllLocalToFirestore() {
+      if (!appState.user || appState.user.role !== "admin" || !firebaseUser) {
+        showToast("Silakan Masuk Admin terlebih dahulu untuk mengirim data ke Cloud.", "error");
+        return;
+      }
+      const ok = await seedInitialLeggerToFirestore();
+      if (ok) {
+        updateSyncBadge("online", "Cloud Tersinkron");
+        showToast("Semua data kelas, pengaturan, dan logo berhasil dikirim ke Firebase Cloud!", "success");
+      } else {
+        showToast("Gagal mengirim data ke Firebase Cloud. Periksa Firestore Rules di Firebase Console.", "error");
+      }
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        leggerData: appState.leggerData,
+        settings: appState.settings,
+        waliKelas: appState.waliKelas,
+        tieRule: appState.tieRule
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Backup_Legger_RDM_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("File backup JSON berhasil diunduh! Impor file ini di browser baru.", "success");
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !parsed.leggerData || typeof parsed.leggerData !== "object") {
+            showToast("Format file backup tidak valid.", "error");
+            return;
+          }
+          appState.leggerData = parsed.leggerData;
+          if (parsed.settings) appState.settings = { ...appState.settings, ...parsed.settings };
+          if (parsed.waliKelas) appState.waliKelas = { ...appState.waliKelas, ...parsed.waliKelas };
+          if (parsed.tieRule === "standard" || parsed.tieRule === "sequential") {
+            appState.tieRule = parsed.tieRule;
+          }
+          applyRankingRuleAllClasses();
+          saveStateToLocal();
+          renderSixClassesStatusGrid();
+          refreshAllUI();
+
+          if (firebaseUser) {
+            await seedInitialLeggerToFirestore();
+          }
+          showToast("Data backup berhasil dipulihkan!", "success");
+        } catch (err) {
+          showToast("Gagal membaca file backup JSON.", "error");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
     }
 
     function parseRdmWorkbook(wb, filename, forcedKelas) {
@@ -2811,8 +3031,8 @@
       refreshAllUI();
 
       const firebaseReady = initFirebaseAndAuth();
-      if (firebaseReady) {
-        startFirestoreListeners();
+      if (!firebaseReady) {
+        showLoginPage("Layanan Firebase Auth gagal diinisialisasi. Periksa koneksi internet Anda.");
       }
     }
 
@@ -2832,6 +3052,9 @@
     window.triggerSingleClassUpload = triggerSingleClassUpload;
     window.handleSingleClassUpload = handleSingleClassUpload;
     window.handleExcelUpload = handleExcelUpload;
+    window.syncAllLocalToFirestore = syncAllLocalToFirestore;
+    window.exportBackupJson = exportBackupJson;
+    window.importBackupJson = importBackupJson;
     window.exportLeggerExcel = exportLeggerExcel;
     window.printLeggerNative = printLeggerNative;
 
