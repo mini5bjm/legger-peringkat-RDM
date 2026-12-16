@@ -149,9 +149,59 @@
     .freeze-td {
       z-index: 10;
     }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.65);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    @keyframes shakeBox {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .anim-fade-slide-up {
+      animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .anim-pop-in {
+      animation: popIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .anim-shake {
+      animation: shakeBox 0.38s ease-in-out both;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-700 selection:text-white">
+
+  <!-- Global Action Status Overlay (Animasi Simpan / Upload / Logout) -->
+  <div id="action-status-overlay" class="hidden fixed inset-0 z-[70] bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 px-7 py-6 max-w-xs w-full text-center anim-pop-in">
+      <div id="action-overlay-icon" class="w-14 h-14 mx-auto mb-3 rounded-2xl flex items-center justify-center"></div>
+      <h3 id="action-overlay-title" class="text-sm font-extrabold text-slate-900">Memproses...</h3>
+      <p id="action-overlay-subtitle" class="text-xs text-slate-500 mt-1"></p>
+    </div>
+  </div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
@@ -272,8 +322,8 @@
           <button type="button" onclick="closeModal('pejabat-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
             Tutup
           </button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#024b30] hover:bg-emerald-800 text-white text-xs font-bold shadow-md transition cursor-pointer">
-            Simpan Data Pejabat &amp; Wali Kelas
+          <button type="submit" id="btn-save-settings" class="px-6 py-2.5 rounded-xl bg-[#024b30] hover:bg-emerald-800 text-white text-xs font-bold shadow-md transition cursor-pointer inline-flex items-center gap-2">
+            <span>Simpan Data Pejabat &amp; Wali Kelas</span>
           </button>
         </div>
       </form>
@@ -301,7 +351,7 @@
 
         <input type="file" id="single-class-file-input" accept=".xlsx,.xls" class="hidden" onchange="handleSingleClassUpload(event)" />
 
-        <label for="excel-file-input" class="block border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-6 text-center transition cursor-pointer">
+        <label id="excel-dropzone" for="excel-file-input" class="block border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-6 text-center transition cursor-pointer">
           <input type="file" id="excel-file-input" accept=".xlsx,.xls" multiple class="hidden" onchange="handleExcelUpload(event)" />
           <svg class="w-9 h-9 text-emerald-700 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -310,20 +360,37 @@
           <span class="block text-xs text-slate-500 mt-1">Mendukung format ekspor RDM otomatis (10 mapel Fase A maupun 13 mapel Fase B/C)</span>
         </label>
 
+        <!-- Animasi Progress Upload -->
+        <div id="upload-progress-box" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2 anim-fade-slide-up">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div id="upload-progress-icon" class="w-5 h-5 flex items-center justify-center text-emerald-700 shrink-0"></div>
+              <span id="upload-progress-label" class="text-xs font-extrabold text-emerald-950">Mengupload &amp; memproses file...</span>
+            </div>
+            <span id="upload-progress-pct" class="text-xs font-extrabold text-emerald-800">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-emerald-200/80 overflow-hidden">
+            <div id="upload-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
         <div id="import-log-box" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Log Pemrosesan:</h4>
           <ul id="import-log-list" class="text-xs space-y-1 text-slate-700"></ul>
         </div>
 
         <div class="pt-4 border-t border-slate-200 space-y-2.5">
-          <div>
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Sinkronisasi Antar Browser &amp; Backup Data</h4>
-            <p class="text-[11px] text-slate-500">Data lokal browser tidak otomatis berpindah jika gagal terkirim ke Firebase Cloud. Gunakan tombol di bawah untuk sinkron ke Cloud atau memindahkan data via file backup.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Sinkronisasi Cloud Otomatis &amp; Cadangan Data</h4>
+              <p class="text-[11px] text-slate-500">Setiap unggahan file dan perubahan pengaturan otomatis disinkronkan ke Firebase Cloud dan dipulihkan saat masuk di browser lain.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Sinkron Otomatis Aktif
+            </span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="syncAllLocalToFirestore()" class="px-3.5 py-2 rounded-xl bg-[#024b30] hover:bg-emerald-800 text-white text-xs font-bold transition shadow-xs cursor-pointer">
-              Kirim Semua ke Cloud (Firebase)
-            </button>
             <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs cursor-pointer">
               Export Backup (.json)
             </button>
@@ -393,6 +460,17 @@
       <p class="text-[11px] text-center text-slate-400 mt-5">
         Raport Digital Madrasah • Akses khusus Admin Madrasah
       </p>
+
+      <!-- Overlay Animasi Login Sukses -->
+      <div id="login-success-overlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center z-20">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 anim-pop-in shadow-sm border border-emerald-200">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-extrabold text-slate-900">Login Berhasil!</h3>
+        <p class="text-xs text-slate-500 mt-1">Membuka Dashboard Legger Peringkat...</p>
+      </div>
     </div>
   </div>
 
@@ -842,6 +920,7 @@
       selectedKelas: "I",
       tieRule: "standard",
       pendingUploadClass: null,
+      pendingCloudSync: { settings: false, classes: [] },
       leggerData: {},
       settings: {
         namaMadrasah: "MIS NURUL ISLAM",
@@ -881,6 +960,83 @@
       if (className) node.className = className;
       if (text !== undefined && text !== null) node.textContent = text;
       return node;
+    }
+
+    const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    let uiAudioCtx = null;
+    function unlockAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!uiAudioCtx) uiAudioCtx = new AudioCtx();
+        if (uiAudioCtx.state === "suspended") {
+          uiAudioCtx.resume().catch(() => {});
+        }
+        return uiAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playUiSound(type) {
+      const ctx = unlockAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const playNote = (freq, startOffset, duration, wave = "sine", peakGain = 0.14) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(peakGain, now + startOffset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (type === "login") {
+          playNote(523.25, 0.0, 0.16, "triangle", 0.12);
+          playNote(659.25, 0.09, 0.16, "triangle", 0.12);
+          playNote(783.99, 0.18, 0.18, "triangle", 0.13);
+          playNote(1046.5, 0.27, 0.28, "sine", 0.15);
+        } else if (type === "logout") {
+          playNote(783.99, 0.0, 0.16, "sine", 0.12);
+          playNote(523.25, 0.12, 0.26, "sine", 0.12);
+        } else if (type === "error") {
+          playNote(240, 0.0, 0.13, "triangle", 0.1);
+          playNote(190, 0.12, 0.18, "triangle", 0.1);
+        }
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function showActionOverlay(mode, title, subtitle = "") {
+      const overlay = document.getElementById("action-status-overlay");
+      const iconBox = document.getElementById("action-overlay-icon");
+      const titleEl = document.getElementById("action-overlay-title");
+      const subEl = document.getElementById("action-overlay-subtitle");
+      if (!overlay || !iconBox || !titleEl || !subEl) return;
+
+      titleEl.textContent = title;
+      subEl.textContent = subtitle;
+      if (mode === "success") {
+        iconBox.className = "w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center anim-pop-in border border-emerald-200";
+        iconBox.innerHTML = '<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
+      } else {
+        iconBox.className = "w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-50 text-[#024b30] flex items-center justify-center border border-emerald-200";
+        iconBox.innerHTML = '<svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3.5a4.5 4.5 0 00-4.5 4.5H4z"></path></svg>';
+      }
+      overlay.classList.remove("hidden");
+    }
+
+    function hideActionOverlay() {
+      const overlay = document.getElementById("action-status-overlay");
+      if (overlay) overlay.classList.add("hidden");
     }
 
     function showToast(msg, type = "info") {
@@ -946,7 +1102,8 @@
 
         updateSyncBadge("connecting", `Menghubungkan: ${firebaseConfig.projectId}...`);
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
+          if (isTransitioningAuth) return;
           if (user) {
             firebaseUser = user;
             firebaseUserId = user.uid;
@@ -959,6 +1116,7 @@
             updateAdminHeaderState();
             refreshAllUI();
             if (db) {
+              await flushPendingCloudSync();
               startFirestoreListeners();
             }
           } else {
@@ -1051,14 +1209,103 @@
       }
     }
 
+    function hasPendingCloudItems() {
+      const p = appState.pendingCloudSync;
+      return Boolean(p && (p.settings || (Array.isArray(p.classes) && p.classes.length > 0)));
+    }
+
+    function markPendingSettingsSync() {
+      if (!appState.pendingCloudSync) appState.pendingCloudSync = { settings: false, classes: [] };
+      appState.pendingCloudSync.settings = true;
+      saveStateToLocal();
+      updateSyncBadge("connecting", "Menunggu Sinkron Otomatis...");
+    }
+
+    function markPendingClassSync(kelasKey) {
+      if (!appState.pendingCloudSync) appState.pendingCloudSync = { settings: false, classes: [] };
+      if (!appState.pendingCloudSync.classes.includes(kelasKey)) {
+        appState.pendingCloudSync.classes.push(kelasKey);
+      }
+      saveStateToLocal();
+      updateSyncBadge("connecting", "Menunggu Sinkron Otomatis...");
+    }
+
+    let isFlushingCloudSync = false;
+    async function flushPendingCloudSync() {
+      if (isFlushingCloudSync || !db || !firebaseUser) return false;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (hasPendingCloudItems()) {
+          updateSyncBadge("connecting", "Offline • Menunggu Sinkron Otomatis");
+        }
+        return false;
+      }
+      if (!hasPendingCloudItems()) return true;
+
+      isFlushingCloudSync = true;
+      updateSyncBadge("connecting", "Menyinkronkan Otomatis...");
+      try {
+        if (appState.pendingCloudSync.settings) {
+          const okSettings = await saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
+          if (okSettings) {
+            appState.pendingCloudSync.settings = false;
+          }
+        }
+
+        const remainingClasses = [];
+        for (const k of appState.pendingCloudSync.classes) {
+          const classObj = appState.leggerData[k];
+          if (!classObj) continue;
+          const okClass = await saveClassToFirestore(k, classObj, true);
+          if (!okClass) remainingClasses.push(k);
+        }
+        appState.pendingCloudSync.classes = remainingClasses;
+        saveStateToLocal();
+
+        if (!hasPendingCloudItems()) {
+          updateSyncBadge("online", "Sinkron Otomatis Aktif");
+          return true;
+        }
+        updateSyncBadge("connecting", "Menunggu Sinkron Otomatis...");
+        return false;
+      } finally {
+        isFlushingCloudSync = false;
+      }
+    }
+
+    async function saveSettingsWithAutoSync(silent = false) {
+      const ok = await saveSettingsToFirestore(appState.settings, appState.waliKelas, silent);
+      if (ok) {
+        if (appState.pendingCloudSync) appState.pendingCloudSync.settings = false;
+        saveStateToLocal();
+        if (!hasPendingCloudItems()) updateSyncBadge("online", "Sinkron Otomatis Aktif");
+      } else {
+        markPendingSettingsSync();
+      }
+      return ok;
+    }
+
+    async function saveClassWithAutoSync(kelasKey, classObj) {
+      const ok = await saveClassToFirestore(kelasKey, classObj, true);
+      if (ok) {
+        if (appState.pendingCloudSync && Array.isArray(appState.pendingCloudSync.classes)) {
+          appState.pendingCloudSync.classes = appState.pendingCloudSync.classes.filter((c) => c !== kelasKey);
+        }
+        saveStateToLocal();
+        if (!hasPendingCloudItems()) updateSyncBadge("online", "Sinkron Otomatis Aktif");
+      } else {
+        markPendingClassSync(kelasKey);
+      }
+      return ok;
+    }
+
     async function seedInitialLeggerToFirestore() {
       if (!db || !firebaseUser) return false;
       let allOk = true;
       for (const k of Object.keys(appState.leggerData)) {
-        const ok = await saveClassToFirestore(k, appState.leggerData[k], true);
+        const ok = await saveClassWithAutoSync(k, appState.leggerData[k]);
         if (!ok) allOk = false;
       }
-      const cfgOk = await saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
+      const cfgOk = await saveSettingsWithAutoSync(true);
       return allOk && cfgOk;
     }
 
@@ -1075,16 +1322,21 @@
         unsubLegger = null;
       }
 
-      const projectLabel = (firebaseApp && firebaseApp.options && firebaseApp.options.projectId) || "Firebase";
       const configColRef = collection(db, "artifacts", appId, "public", "data", "rdm_config");
       unsubConfig = onSnapshot(
         configColRef,
         async (snapshot) => {
-          updateSyncBadge("online", `Cloud Tersinkron (${projectLabel})`);
+          if (!hasPendingCloudItems()) {
+            updateSyncBadge("online", "Sinkron Otomatis Aktif");
+          }
           if (snapshot.empty) {
             if (firebaseUser) {
-              await saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
+              await saveSettingsWithAutoSync(true);
             }
+            return;
+          }
+          if (appState.pendingCloudSync && appState.pendingCloudSync.settings) {
+            flushPendingCloudSync();
             return;
           }
           snapshot.forEach((docSnap) => {
@@ -1106,10 +1358,10 @@
         (error) => {
           console.warn("Firestore config listener warning:", error);
           const locked = error && error.code === "permission-denied";
-          updateSyncBadge("error", locked ? "Cloud Terkunci (Login / Cek Rules)" : "Gagal Sinkron Cloud");
+          updateSyncBadge("error", locked ? "Cloud Terkunci (Cek Rules)" : "Menunggu Sinkron Otomatis...");
           if (locked && !firestoreErrorNotified) {
             firestoreErrorNotified = true;
-            showToast("Firestore belum bisa dibaca di browser ini (permission-denied). Masuk Admin atau periksa Rules Firebase.", "error");
+            showToast("Firestore belum bisa dibaca (permission-denied). Periksa Rules Firebase Console.", "error");
           }
         }
       );
@@ -1118,15 +1370,22 @@
       unsubLegger = onSnapshot(
         leggerColRef,
         async (snapshot) => {
-          updateSyncBadge("online", `Cloud Tersinkron (${projectLabel})`);
+          if (!hasPendingCloudItems()) {
+            updateSyncBadge("online", "Sinkron Otomatis Aktif");
+          }
           if (snapshot.empty) {
             if (firebaseUser) {
               await seedInitialLeggerToFirestore();
             }
             return;
           }
+          const pendingClasses = (appState.pendingCloudSync && appState.pendingCloudSync.classes) || [];
           const syncedData = {};
           snapshot.forEach((docSnap) => {
+            if (pendingClasses.includes(docSnap.id) && appState.leggerData[docSnap.id]) {
+              syncedData[docSnap.id] = appState.leggerData[docSnap.id];
+              return;
+            }
             const d = docSnap.data();
             let parsedStudents = [];
             try {
@@ -1143,17 +1402,25 @@
               students: parsedStudents
             };
           });
+          pendingClasses.forEach((k) => {
+            if (!syncedData[k] && appState.leggerData[k]) {
+              syncedData[k] = appState.leggerData[k];
+            }
+          });
           if (Object.keys(syncedData).length > 0) {
             appState.leggerData = syncedData;
             applyRankingRuleAllClasses();
             saveStateToLocal();
             refreshAllUI();
           }
+          if (pendingClasses.length > 0) {
+            flushPendingCloudSync();
+          }
         },
         (error) => {
           console.warn("Firestore legger listener warning:", error);
           const locked = error && error.code === "permission-denied";
-          updateSyncBadge("error", locked ? "Cloud Terkunci (Login / Cek Rules)" : "Gagal Sinkron Cloud");
+          updateSyncBadge("error", locked ? "Cloud Terkunci (Cek Rules)" : "Menunggu Sinkron Otomatis...");
         }
       );
     }
@@ -1166,7 +1433,8 @@
             leggerData: appState.leggerData,
             settings: appState.settings,
             waliKelas: appState.waliKelas,
-            tieRule: appState.tieRule
+            tieRule: appState.tieRule,
+            pendingCloudSync: appState.pendingCloudSync
           })
         );
       } catch (e) {
@@ -1184,6 +1452,12 @@
           if (parsed.settings) appState.settings = { ...appState.settings, ...parsed.settings };
           if (parsed.waliKelas) appState.waliKelas = { ...appState.waliKelas, ...parsed.waliKelas };
           if (parsed.tieRule) appState.tieRule = parsed.tieRule;
+          if (parsed.pendingCloudSync) {
+            appState.pendingCloudSync = {
+              settings: Boolean(parsed.pendingCloudSync.settings),
+              classes: Array.isArray(parsed.pendingCloudSync.classes) ? parsed.pendingCloudSync.classes : []
+            };
+          }
           return true;
         }
       } catch (e) {
@@ -1195,20 +1469,28 @@
     // =========================================================================
     // HALAMAN LOGIN ADMIN & SESI AUTHENTICATION (FIREBASE EMAIL/PASSWORD)
     // =========================================================================
+    let isTransitioningAuth = false;
+
     function showLoginPage(errorMsg = "") {
       const loginPage = document.getElementById("login-page");
       const loadingState = document.getElementById("auth-loading-state");
       const loginCard = document.getElementById("login-card");
+      const successOverlay = document.getElementById("login-success-overlay");
       const appShell = document.getElementById("app-shell");
       const errBox = document.getElementById("login-error-box");
 
       if (appShell) {
         appShell.classList.add("hidden");
-        appShell.classList.remove("flex");
+        appShell.classList.remove("flex", "anim-fade-slide-up");
       }
       if (loginPage) loginPage.classList.remove("hidden");
       if (loadingState) loadingState.classList.add("hidden");
-      if (loginCard) loginCard.classList.remove("hidden");
+      if (successOverlay) successOverlay.classList.add("hidden");
+      if (loginCard) {
+        loginCard.classList.remove("hidden", "anim-fade-slide-up");
+        void loginCard.offsetWidth;
+        loginCard.classList.add("anim-fade-slide-up");
+      }
 
       const badge = document.getElementById("mode-badge");
       if (badge) {
@@ -1256,7 +1538,7 @@
         if (loginPage) loginPage.classList.add("hidden");
         if (appShell) {
           appShell.classList.remove("hidden");
-          appShell.classList.add("flex");
+          appShell.classList.add("flex", "anim-fade-slide-up");
         }
         if (btnLogout) {
           btnLogout.classList.remove("hidden");
@@ -1281,7 +1563,13 @@
     }
 
     async function handleLogout() {
+      unlockAudio();
+      playUiSound("logout");
+      isTransitioningAuth = true;
+      showActionOverlay("loading", "Keluar dari Mode Admin...", "Menutup sesi dan kembali ke halaman login");
+
       try {
+        await waitMs(480);
         if (auth && auth.currentUser) {
           await signOut(auth);
         }
@@ -1299,31 +1587,39 @@
       appState.user = null;
       firebaseUser = null;
       firebaseUserId = "";
+      isTransitioningAuth = false;
       updateAdminHeaderState();
+      hideActionOverlay();
       showToast("Berhasil keluar dari halaman Admin.", "info");
     }
 
     document.getElementById("login-form").addEventListener("submit", async function (e) {
       e.preventDefault();
+      unlockAudio();
       const email = document.getElementById("login-username").value.trim();
       const password = document.getElementById("login-password").value;
       const btn = document.getElementById("btn-login-submit");
       const errBox = document.getElementById("login-error-box");
+      const loginCard = document.getElementById("login-card");
+      const successOverlay = document.getElementById("login-success-overlay");
 
       if (errBox) errBox.classList.add("hidden");
 
       if (!email || !password) {
+        playUiSound("error");
         showToast("Email dan password wajib diisi.", "error");
         return;
       }
 
       if (!auth) {
+        playUiSound("error");
         showToast("Layanan Firebase Auth belum siap.", "error");
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "Memverifikasi...";
+      btn.innerHTML = '<span class="inline-flex items-center gap-2"><svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>Memverifikasi...</span>';
+      isTransitioningAuth = true;
 
       try {
         const cred = await signInWithEmailAndPassword(auth, email, password);
@@ -1336,11 +1632,23 @@
           role: "admin"
         };
         document.getElementById("login-password").value = "";
+
+        playUiSound("login");
+        if (successOverlay) successOverlay.classList.remove("hidden");
+        await waitMs(650);
+
+        isTransitioningAuth = false;
+        if (successOverlay) successOverlay.classList.add("hidden");
         updateAdminHeaderState();
         refreshAllUI();
-        if (db && !unsubConfig && !unsubLegger) startFirestoreListeners();
+        if (db) {
+          await flushPendingCloudSync();
+          if (!unsubConfig && !unsubLegger) startFirestoreListeners();
+        }
         showToast(`Berhasil masuk sebagai ${appState.user.email}`, "success");
       } catch (err) {
+        isTransitioningAuth = false;
+        playUiSound("error");
         let msg = "Gagal masuk: periksa kembali email dan password Anda.";
         if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
           msg = "Email atau password tidak sesuai dengan akun di Firebase Authentication.";
@@ -1356,6 +1664,11 @@
         if (errBox) {
           errBox.textContent = msg;
           errBox.classList.remove("hidden");
+        }
+        if (loginCard) {
+          loginCard.classList.remove("anim-shake");
+          void loginCard.offsetWidth;
+          loginCard.classList.add("anim-shake");
         }
         showToast(msg, "error");
       } finally {
@@ -1414,7 +1727,7 @@
       saveStateToLocal();
       refreshAllUI();
       if (firebaseUser) {
-        saveSettingsToFirestore(appState.settings, appState.waliKelas, true);
+        saveSettingsWithAutoSync(true);
       }
     }
 
@@ -1911,7 +2224,7 @@
         const img = document.createElement("img");
         img.src = dataUrl;
         img.alt = "Logo Sekolah";
-        img.className = "w-full h-full object-contain p-1";
+        img.className = "w-full h-full object-contain p-1 anim-pop-in";
         preview.appendChild(img);
         if (removeBtn) removeBtn.classList.remove("hidden");
       } else {
@@ -2053,6 +2366,13 @@
 
     document.getElementById("form-settings").addEventListener("submit", async function (e) {
       e.preventDefault();
+      const saveBtn = document.getElementById("btn-save-settings");
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg><span>Menyimpan...</span>';
+      }
+      showActionOverlay("loading", "Menyimpan Pengaturan...", "Memperbarui data pejabat, logo & Firebase Cloud");
+
       appState.settings.namaMadrasah = document.getElementById("set-nama-madrasah").value.trim() || "MIS NURUL ISLAM";
       appState.settings.tempatCetak = document.getElementById("set-tempat-cetak").value.trim() || "Banjarmasin";
       appState.settings.alamatMadrasah = document.getElementById("set-alamat-madrasah").value.trim();
@@ -2080,9 +2400,17 @@
       applyRankingRuleAllClasses();
       saveStateToLocal();
       refreshAllUI();
-      closeModal("pejabat-modal");
 
-      await saveSettingsToFirestore(appState.settings, appState.waliKelas, false);
+      await saveSettingsWithAutoSync(false);
+      showActionOverlay("success", "Data Berhasil Disimpan!", "Pengaturan pejabat, logo & wali kelas telah diperbarui");
+      await waitMs(650);
+      hideActionOverlay();
+
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = "<span>Simpan Data Pejabat &amp; Wali Kelas</span>";
+      }
+      closeModal("pejabat-modal");
     });
 
     // =========================================================================
@@ -2165,11 +2493,30 @@
     async function processExcelFiles(files, forcedKelas) {
       const logBox = document.getElementById("import-log-box");
       const logList = document.getElementById("import-log-list");
+      const dropzone = document.getElementById("excel-dropzone");
+      const progBox = document.getElementById("upload-progress-box");
+      const progIcon = document.getElementById("upload-progress-icon");
+      const progLabel = document.getElementById("upload-progress-label");
+      const progPct = document.getElementById("upload-progress-pct");
+      const progBar = document.getElementById("upload-progress-bar");
+
       logBox.classList.remove("hidden");
       logList.innerHTML = "";
+      if (dropzone) dropzone.classList.add("animate-pulse", "border-emerald-600", "bg-emerald-100/60");
+      if (progBox) progBox.classList.remove("hidden");
+      if (progIcon) {
+        progIcon.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
+      }
 
       let cloudErrorCount = 0;
-      for (const file of files) {
+      const totalFiles = files.length;
+      for (let i = 0; i < totalFiles; i++) {
+        const file = files[i];
+        const pct = Math.round(((i + 0.4) / totalFiles) * 100);
+        if (progLabel) progLabel.textContent = `Mengupload (${i + 1}/${totalFiles}): ${file.name}`;
+        if (progPct) progPct.textContent = `${pct}%`;
+        if (progBar) progBar.style.width = `${pct}%`;
+
         try {
           const buf = await file.arrayBuffer();
           const wb = XLSX.read(buf, { type: "array" });
@@ -2182,16 +2529,16 @@
           appState.leggerData[parsed.kelas] = parsed;
           computeRanksForClass(appState.leggerData[parsed.kelas]);
           saveStateToLocal();
-          const savedCloud = await saveClassToFirestore(parsed.kelas, parsed, true);
+          const savedCloud = await saveClassWithAutoSync(parsed.kelas, parsed);
           if (!savedCloud) cloudErrorCount += 1;
 
           logList.appendChild(
             el(
               "li",
-              savedCloud ? "text-emerald-700 font-semibold" : "text-amber-700 font-semibold",
+              savedCloud ? "text-emerald-700 font-semibold anim-fade-slide-up" : "text-amber-700 font-semibold anim-fade-slide-up",
               savedCloud
-                ? `✓ ${file.name} → Kelas ${parsed.kelas} (${parsed.students.length} siswa, ${parsed.subjects.length} mapel) tersimpan lokal & Cloud.`
-                : `⚠ ${file.name} → Kelas ${parsed.kelas} hanya tersimpan lokal browser ini (gagal kirim ke Firebase Cloud).`
+                ? `✓ ${file.name} → Kelas ${parsed.kelas} (${parsed.students.length} siswa, ${parsed.subjects.length} mapel) tersimpan lokal & otomatis ke Cloud.`
+                : `⏳ ${file.name} → Kelas ${parsed.kelas} tersimpan lokal, akan otomatis disinkronkan saat Cloud terhubung.`
             )
           );
           selectKelas(parsed.kelas);
@@ -2200,26 +2547,22 @@
         }
       }
 
+      if (dropzone) dropzone.classList.remove("animate-pulse", "border-emerald-600", "bg-emerald-100/60");
+      if (progPct) progPct.textContent = "100%";
+      if (progBar) progBar.style.width = "100%";
+      if (progIcon) {
+        progIcon.innerHTML = '<svg class="w-5 h-5 text-emerald-600 anim-pop-in" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
+      }
+      if (progLabel) {
+        progLabel.textContent = cloudErrorCount > 0 ? "Upload selesai (menunggu sinkron otomatis)" : "Upload & sinkronisasi otomatis selesai!";
+      }
+
       renderSixClassesStatusGrid();
       refreshAllUI();
       if (cloudErrorCount > 0) {
-        showToast("Data dimuat lokal, tetapi gagal sinkron ke Firebase Cloud (periksa login / Rules Firestore).", "error");
+        showToast("Data dimuat lokal dan dijadwalkan untuk sinkron otomatis ke Cloud.", "info");
       } else {
-        showToast("Proses unggah file legger RDM & sinkron Cloud selesai!", "success");
-      }
-    }
-
-    async function syncAllLocalToFirestore() {
-      if (!appState.user || appState.user.role !== "admin" || !firebaseUser) {
-        showToast("Silakan Masuk Admin terlebih dahulu untuk mengirim data ke Cloud.", "error");
-        return;
-      }
-      const ok = await seedInitialLeggerToFirestore();
-      if (ok) {
-        updateSyncBadge("online", "Cloud Tersinkron");
-        showToast("Semua data kelas, pengaturan, dan logo berhasil dikirim ke Firebase Cloud!", "success");
-      } else {
-        showToast("Gagal mengirim data ke Firebase Cloud. Periksa Firestore Rules di Firebase Console.", "error");
+        showToast("Proses unggah file legger RDM & sinkronisasi otomatis selesai!", "success");
       }
     }
 
@@ -2247,11 +2590,13 @@
     function importBackupJson(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      showActionOverlay("loading", "Memulihkan Backup...", `Membaca file ${file.name}`);
       const reader = new FileReader();
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed || !parsed.leggerData || typeof parsed.leggerData !== "object") {
+            hideActionOverlay();
             showToast("Format file backup tidak valid.", "error");
             return;
           }
@@ -2269,8 +2614,12 @@
           if (firebaseUser) {
             await seedInitialLeggerToFirestore();
           }
+          showActionOverlay("success", "Backup Berhasil Dipulihkan!", "Seluruh data kelas & pengaturan siap digunakan");
+          await waitMs(650);
+          hideActionOverlay();
           showToast("Data backup berhasil dipulihkan!", "success");
         } catch (err) {
+          hideActionOverlay();
           showToast("Gagal membaca file backup JSON.", "error");
         }
       };
@@ -3033,6 +3382,15 @@
       const firebaseReady = initFirebaseAndAuth();
       if (!firebaseReady) {
         showLoginPage("Layanan Firebase Auth gagal diinisialisasi. Periksa koneksi internet Anda.");
+      } else {
+        window.addEventListener("online", () => {
+          flushPendingCloudSync();
+        });
+        setInterval(() => {
+          if (hasPendingCloudItems()) {
+            flushPendingCloudSync();
+          }
+        }, 15000);
       }
     }
 
@@ -3052,7 +3410,6 @@
     window.triggerSingleClassUpload = triggerSingleClassUpload;
     window.handleSingleClassUpload = handleSingleClassUpload;
     window.handleExcelUpload = handleExcelUpload;
-    window.syncAllLocalToFirestore = syncAllLocalToFirestore;
     window.exportBackupJson = exportBackupJson;
     window.importBackupJson = importBackupJson;
     window.exportLeggerExcel = exportLeggerExcel;
