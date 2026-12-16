@@ -485,6 +485,7 @@
               <option value="ALL">Semua Mapel</option>
               <option value="PAI">Kelompok PAI</option>
               <option value="UMUM">Kelompok Umum</option>
+              <option value="MULOK">Kelompok Mulok</option>
             </select>
           </div>
 
@@ -567,6 +568,40 @@
     const appId = typeof __app_id !== "undefined" ? __app_id : "rdm-mis-nurul-islam";
     const ALL_CLASSES = ["I", "II", "III", "IV", "V", "VI"];
     const PAI_SUBJECTS = ["QH", "AA", "FIK", "SKI"];
+    const MULOK_SUBJECTS = ["BTA", "BTQ"];
+    const SUBJECT_GROUP_STYLES = {
+      PAI: { headerBg: "#059669", headerBorder: "#065f46", subBg: "#d1fae5", subColor: "#065f46", subBorder: "#6ee7b7" },
+      UMUM: { headerBg: "#0284c7", headerBorder: "#0369a1", subBg: "#e0f2fe", subColor: "#075985", subBorder: "#7dd3fc" },
+      MULOK: { headerBg: "#7c3aed", headerBorder: "#6d28d9", subBg: "#ede9fe", subColor: "#5b21b6", subBorder: "#c4b5fd" }
+    };
+
+    function getSubjectGroup(sub) {
+      const raw = String(sub || "").trim();
+      const upper = raw.toUpperCase();
+      const lower = raw.toLowerCase();
+      if (PAI_SUBJECTS.includes(raw) || PAI_SUBJECTS.includes(upper)) return "PAI";
+      if (
+        MULOK_SUBJECTS.includes(upper) ||
+        lower.includes("baca tulis") ||
+        lower.includes("mulok")
+      ) {
+        return "MULOK";
+      }
+      return "UMUM";
+    }
+
+    function splitSubjectGroups(subjects) {
+      const paiCols = [];
+      const umumCols = [];
+      const mulokCols = [];
+      (subjects || []).forEach((s) => {
+        const grp = getSubjectGroup(s);
+        if (grp === "PAI") paiCols.push(s);
+        else if (grp === "MULOK") mulokCols.push(s);
+        else umumCols.push(s);
+      });
+      return { paiCols, umumCols, mulokCols };
+    }
     const SUBJECT_FULL_NAMES = {
       QH: "Al-Qur'an Hadis",
       AA: "Akidah Akhlak",
@@ -1334,12 +1369,12 @@
       const kkmVal = Number(appState.settings.kkm) || 75;
       const groupFilter = document.getElementById("filter-subject-group").value;
       const allSubjects = classObj.subjects || [];
-      const paiCols = allSubjects.filter((s) => PAI_SUBJECTS.includes(s));
-      const umumCols = allSubjects.filter((s) => !PAI_SUBJECTS.includes(s));
+      const { paiCols, umumCols, mulokCols } = splitSubjectGroups(allSubjects);
 
-      let visibleSubjects = [...paiCols, ...umumCols];
+      let visibleSubjects = [...paiCols, ...umumCols, ...mulokCols];
       if (groupFilter === "PAI") visibleSubjects = paiCols;
       if (groupFilter === "UMUM") visibleSubjects = umumCols;
+      if (groupFilter === "MULOK") visibleSubjects = mulokCols;
 
       // Build 2-row grouped header (seragam dengan tampilan cetak + bekukan No & Nama Siswa)
       thead.innerHTML = "";
@@ -1368,25 +1403,21 @@
         tr1.appendChild(th);
       });
 
-      if ((groupFilter === "ALL" || groupFilter === "PAI") && paiCols.length > 0) {
-        const thPai = el(
-          "th",
-          "px-2 py-1.5 text-center uppercase tracking-wider bg-[#059669] text-white border-b border-r border-[#065f46]",
-          "PAI"
-        );
-        thPai.colSpan = paiCols.length;
-        tr1.appendChild(thPai);
-      }
-
-      if ((groupFilter === "ALL" || groupFilter === "UMUM") && umumCols.length > 0) {
-        const thUmum = el(
-          "th",
-          "px-2 py-1.5 text-center uppercase tracking-wider bg-[#0284c7] text-white border-b border-r border-[#0369a1]",
-          "UMUM"
-        );
-        thUmum.colSpan = umumCols.length;
-        tr1.appendChild(thUmum);
-      }
+      [
+        { key: "PAI", label: "PAI", cols: paiCols },
+        { key: "UMUM", label: "UMUM", cols: umumCols },
+        { key: "MULOK", label: "MULOK", cols: mulokCols }
+      ].forEach(({ key, label, cols }) => {
+        if ((groupFilter === "ALL" || groupFilter === key) && cols.length > 0) {
+          const st = SUBJECT_GROUP_STYLES[key];
+          const thGroup = el("th", "px-2 py-1.5 text-center uppercase tracking-wider text-white", label);
+          thGroup.colSpan = cols.length;
+          thGroup.style.backgroundColor = st.headerBg;
+          thGroup.style.borderBottom = `1px solid ${st.headerBorder}`;
+          thGroup.style.borderRight = `1px solid ${st.headerBorder}`;
+          tr1.appendChild(thGroup);
+        }
+      });
 
       const thJumlah = el("th", "px-3 py-2.5 text-center bg-[#065f46] text-white border-b border-r border-[#065f46]", "Jumlah");
       thJumlah.rowSpan = 2;
@@ -1402,14 +1433,12 @@
 
       const tr2 = el("tr", "text-[11px] font-bold");
       visibleSubjects.forEach((sub) => {
-        const isPai = PAI_SUBJECTS.includes(sub);
-        const thSub = el(
-          "th",
-          `px-2 py-2 text-center border-b border-r ${
-            isPai ? "bg-[#d1fae5] text-[#065f46] border-[#6ee7b7]" : "bg-[#e0f2fe] text-[#075985] border-[#7dd3fc]"
-          }`,
-          sub
-        );
+        const st = SUBJECT_GROUP_STYLES[getSubjectGroup(sub)];
+        const thSub = el("th", "px-2 py-2 text-center", sub);
+        thSub.style.backgroundColor = st.subBg;
+        thSub.style.color = st.subColor;
+        thSub.style.borderBottom = `1px solid ${st.subBorder}`;
+        thSub.style.borderRight = `1px solid ${st.subBorder}`;
         thSub.title = SUBJECT_FULL_NAMES[sub] || sub;
         tr2.appendChild(thSub);
       });
@@ -2051,9 +2080,8 @@
         nip: "NIP. -"
       };
       const allSubjects = classObj.subjects || [];
-      const paiCols = allSubjects.filter((s) => PAI_SUBJECTS.includes(s));
-      const umumCols = allSubjects.filter((s) => !PAI_SUBJECTS.includes(s));
-      const orderedSubjects = [...paiCols, ...umumCols];
+      const { paiCols, umumCols, mulokCols } = splitSubjectGroups(allSubjects);
+      const orderedSubjects = [...paiCols, ...umumCols, ...mulokCols];
       const kkmVal = Number(appState.settings.kkm) || 75;
       const sorted = [...classObj.students].sort((a, b) => a.peringkat - b.peringkat || a.no - b.no);
 
@@ -2181,31 +2209,25 @@
         tr1.appendChild(th);
       });
 
-      if (paiCols.length > 0) {
-        const thPai = el("th", "", "PAI");
-        thPai.colSpan = paiCols.length;
-        thPai.style.padding = "3px 6px";
-        thPai.style.textAlign = "center";
-        thPai.style.textTransform = "uppercase";
-        thPai.style.letterSpacing = "0.04em";
-        thPai.style.backgroundColor = "#059669";
-        thPai.style.color = "#ffffff";
-        applyCellBorder(thPai, "#065f46");
-        tr1.appendChild(thPai);
-      }
-
-      if (umumCols.length > 0) {
-        const thUmum = el("th", "", "UMUM");
-        thUmum.colSpan = umumCols.length;
-        thUmum.style.padding = "3px 6px";
-        thUmum.style.textAlign = "center";
-        thUmum.style.textTransform = "uppercase";
-        thUmum.style.letterSpacing = "0.04em";
-        thUmum.style.backgroundColor = "#0284c7";
-        thUmum.style.color = "#ffffff";
-        applyCellBorder(thUmum, "#0369a1");
-        tr1.appendChild(thUmum);
-      }
+      [
+        { key: "PAI", label: "PAI", cols: paiCols },
+        { key: "UMUM", label: "UMUM", cols: umumCols },
+        { key: "MULOK", label: "MULOK", cols: mulokCols }
+      ].forEach(({ key, label, cols }) => {
+        if (cols.length > 0) {
+          const st = SUBJECT_GROUP_STYLES[key];
+          const thGroup = el("th", "", label);
+          thGroup.colSpan = cols.length;
+          thGroup.style.padding = "3px 6px";
+          thGroup.style.textAlign = "center";
+          thGroup.style.textTransform = "uppercase";
+          thGroup.style.letterSpacing = "0.04em";
+          thGroup.style.backgroundColor = st.headerBg;
+          thGroup.style.color = "#ffffff";
+          applyCellBorder(thGroup, st.headerBorder);
+          tr1.appendChild(thGroup);
+        }
+      });
 
       const summaryHeaders = [
         { label: "Jumlah", bg: "#065f46", color: "#ffffff" },
@@ -2224,13 +2246,13 @@
       });
 
       orderedSubjects.forEach((sub) => {
-        const isPai = PAI_SUBJECTS.includes(sub);
+        const st = SUBJECT_GROUP_STYLES[getSubjectGroup(sub)];
         const thSub = el("th", "", sub);
         thSub.style.padding = "3px 4px";
         thSub.style.textAlign = "center";
-        thSub.style.backgroundColor = isPai ? "#d1fae5" : "#e0f2fe";
-        thSub.style.color = isPai ? "#065f46" : "#075985";
-        applyCellBorder(thSub, isPai ? "#6ee7b7" : "#7dd3fc");
+        thSub.style.backgroundColor = st.subBg;
+        thSub.style.color = st.subColor;
+        applyCellBorder(thSub, st.subBorder);
         tr2.appendChild(thSub);
       });
 
