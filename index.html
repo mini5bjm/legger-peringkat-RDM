@@ -1942,35 +1942,74 @@
       };
 
       printArea.innerHTML = "";
-      const wrapper = el("div", "print-no-break px-1 py-0.5 text-[10px] text-slate-900 bg-white");
+      const wrapper = el("div", "print-no-break");
+      wrapper.style.padding = "4px 6px";
+      wrapper.style.fontSize = "10px";
+      wrapper.style.color = "#0f172a";
+      wrapper.style.backgroundColor = "#ffffff";
 
       // Kop Madrasah
-      const kopTitle = el("div", "text-center font-extrabold text-sm uppercase tracking-wide leading-tight", appState.settings.namaMadrasah);
+      const kopTitle = el("div", "", appState.settings.namaMadrasah);
+      kopTitle.style.textAlign = "center";
+      kopTitle.style.fontWeight = "800";
+      kopTitle.style.fontSize = "14px";
+      kopTitle.style.textTransform = "uppercase";
+      kopTitle.style.letterSpacing = "0.03em";
+      kopTitle.style.lineHeight = "1.2";
       kopTitle.style.color = "#024b30";
       wrapper.appendChild(kopTitle);
 
-      const kopAddr = el("div", "text-center text-[9.5px] mb-1.5 leading-tight", appState.settings.alamatMadrasah);
+      const kopAddr = el("div", "", appState.settings.alamatMadrasah);
+      kopAddr.style.textAlign = "center";
+      kopAddr.style.fontSize = "9.5px";
+      kopAddr.style.marginBottom = "6px";
+      kopAddr.style.lineHeight = "1.25";
       kopAddr.style.color = "#475569";
       wrapper.appendChild(kopAddr);
 
       // Banner Judul Berwarna
       const titleBanner = el(
         "div",
-        "text-center font-extrabold text-[11px] py-1 px-3 rounded-md mb-1.5 tracking-wide",
+        "",
         `LEGGER NILAI & PERINGKAT — KELAS ${classObj.kelas} • SEMESTER ${classObj.semester.toUpperCase()} • TAHUN AJARAN ${classObj.tahunAjaran}`
       );
+      titleBanner.style.textAlign = "center";
+      titleBanner.style.fontWeight = "800";
+      titleBanner.style.fontSize = "11px";
+      titleBanner.style.padding = "5px 12px";
+      titleBanner.style.borderRadius = "6px";
+      titleBanner.style.marginBottom = "6px";
+      titleBanner.style.letterSpacing = "0.02em";
       titleBanner.style.backgroundColor = "#024b30";
       titleBanner.style.color = "#ffffff";
       wrapper.appendChild(titleBanner);
 
       // Info & Legenda Warna
-      const metaBar = el("div", "flex flex-wrap items-center justify-between gap-2 mb-1.5 text-[9px]");
-      const metaLeft = el("div", "flex items-center gap-3 font-semibold");
+      const metaBar = el("div", "");
+      metaBar.style.display = "flex";
+      metaBar.style.flexWrap = "wrap";
+      metaBar.style.alignItems = "center";
+      metaBar.style.justifyContent = "space-between";
+      metaBar.style.gap = "8px";
+      metaBar.style.marginBottom = "6px";
+      metaBar.style.fontSize = "9px";
+
+      const metaLeft = el("div", "");
+      metaLeft.style.display = "flex";
+      metaLeft.style.alignItems = "center";
+      metaLeft.style.gap = "10px";
+      metaLeft.style.fontWeight = "600";
       metaLeft.style.color = "#334155";
       metaLeft.appendChild(el("span", "", `Jumlah Siswa: ${sorted.length} Siswa`));
       metaLeft.appendChild(el("span", "", `• Batas KKM: ${kkmVal}`));
 
-      const legendWrap = el("div", "flex flex-wrap items-center gap-1.5 font-bold");
+      const legendWrap = el("div", "");
+      legendWrap.style.display = "flex";
+      legendWrap.style.flexWrap = "wrap";
+      legendWrap.style.alignItems = "center";
+      legendWrap.style.gap = "6px";
+      legendWrap.style.fontWeight = "700";
+
       const legendItems = [
         { label: "Juara 1", bg: "#facc15", border: "#ca8a04", color: "#713f12" },
         { label: "Juara 2", bg: "#bfdbfe", border: "#3b82f6", color: "#1e3a8a" },
@@ -1978,7 +2017,9 @@
         { label: `Nilai < KKM (${kkmVal})`, bg: "#fecdd3", border: "#e11d48", color: "#9f1239" }
       ];
       legendItems.forEach((item) => {
-        const pill = el("span", "px-2 py-0.5 rounded", item.label);
+        const pill = el("span", "", item.label);
+        pill.style.padding = "2px 7px";
+        pill.style.borderRadius = "4px";
         pill.style.backgroundColor = item.bg;
         pill.style.border = `1px solid ${item.border}`;
         pill.style.color = item.color;
@@ -1989,22 +2030,31 @@
       wrapper.appendChild(metaBar);
 
       // Tabel Legger Landscape Berwarna
-      const tbl = el("table", "w-full border-collapse text-[9px] leading-tight");
+      const tbl = el("table", "");
+      tbl.style.width = "100%";
+      tbl.style.borderCollapse = "collapse";
+      tbl.style.fontSize = "9.5px";
+      tbl.style.lineHeight = "1.3";
       tbl.style.border = "1.5px solid #065f46";
 
       const thead = el("thead");
-      const tr1 = el("tr", "font-extrabold");
-      const tr2 = el("tr", "font-bold");
+      const tr1 = el("tr", "");
+      tr1.style.fontWeight = "800";
+      const tr2 = el("tr", "");
+      tr2.style.fontWeight = "700";
 
       const fixedHeaders = [
-        { label: "No", extraCls: "w-7 text-center" },
-        { label: "NIS", extraCls: "w-14 text-center" },
-        { label: "Nama Siswa", extraCls: "text-left px-2 min-w-[140px]" },
-        { label: "JK", extraCls: "w-7 text-center" }
+        { label: "No", align: "center", minW: "26px" },
+        { label: "NIS", align: "center", minW: "52px" },
+        { label: "Nama Siswa", align: "left", minW: "150px" },
+        { label: "JK", align: "center", minW: "24px" }
       ];
       fixedHeaders.forEach((h) => {
-        const th = el("th", `px-1.5 py-1 ${h.extraCls}`, h.label);
+        const th = el("th", "", h.label);
         th.rowSpan = 2;
+        th.style.padding = "4px 6px";
+        th.style.textAlign = h.align;
+        th.style.minWidth = h.minW;
         th.style.backgroundColor = "#024b30";
         th.style.color = "#ffffff";
         applyCellBorder(th, "#065f46");
@@ -2012,8 +2062,12 @@
       });
 
       if (paiCols.length > 0) {
-        const thPai = el("th", "px-1.5 py-0.5 text-center uppercase tracking-wider", "PAI");
+        const thPai = el("th", "", "PAI");
         thPai.colSpan = paiCols.length;
+        thPai.style.padding = "3px 6px";
+        thPai.style.textAlign = "center";
+        thPai.style.textTransform = "uppercase";
+        thPai.style.letterSpacing = "0.04em";
         thPai.style.backgroundColor = "#059669";
         thPai.style.color = "#ffffff";
         applyCellBorder(thPai, "#065f46");
@@ -2021,8 +2075,12 @@
       }
 
       if (umumCols.length > 0) {
-        const thUmum = el("th", "px-1.5 py-0.5 text-center uppercase tracking-wider", "UMUM");
+        const thUmum = el("th", "", "UMUM");
         thUmum.colSpan = umumCols.length;
+        thUmum.style.padding = "3px 6px";
+        thUmum.style.textAlign = "center";
+        thUmum.style.textTransform = "uppercase";
+        thUmum.style.letterSpacing = "0.04em";
         thUmum.style.backgroundColor = "#0284c7";
         thUmum.style.color = "#ffffff";
         applyCellBorder(thUmum, "#0369a1");
@@ -2035,8 +2093,10 @@
         { label: "Rank", bg: "#024b30", color: "#fde68a" }
       ];
       summaryHeaders.forEach((h) => {
-        const th = el("th", "px-1.5 py-1 text-center", h.label);
+        const th = el("th", "", h.label);
         th.rowSpan = 2;
+        th.style.padding = "4px 6px";
+        th.style.textAlign = "center";
         th.style.backgroundColor = h.bg;
         th.style.color = h.color;
         applyCellBorder(th, "#065f46");
@@ -2045,7 +2105,9 @@
 
       orderedSubjects.forEach((sub) => {
         const isPai = PAI_SUBJECTS.includes(sub);
-        const thSub = el("th", "px-1 py-0.5 text-center", sub);
+        const thSub = el("th", "", sub);
+        thSub.style.padding = "3px 4px";
+        thSub.style.textAlign = "center";
         thSub.style.backgroundColor = isPai ? "#d1fae5" : "#e0f2fe";
         thSub.style.color = isPai ? "#065f46" : "#075985";
         applyCellBorder(thSub, isPai ? "#6ee7b7" : "#7dd3fc");
@@ -2071,22 +2133,33 @@
         const tr = el("tr");
         tr.style.backgroundColor = rowBg;
 
-        const tdNo = el("td", "px-1 py-[2.5px] text-center font-semibold", String(s.no));
+        const tdNo = el("td", "", String(s.no));
+        tdNo.style.padding = "4px 4px";
+        tdNo.style.textAlign = "center";
+        tdNo.style.fontWeight = "600";
         tdNo.style.color = "#334155";
         applyCellBorder(tdNo, "#cbd5e1");
         tr.appendChild(tdNo);
 
-        const tdNis = el("td", "px-1 py-[2.5px] text-center font-mono", s.nis || "-");
+        const tdNis = el("td", "", s.nis || "-");
+        tdNis.style.padding = "4px 5px";
+        tdNis.style.textAlign = "center";
+        tdNis.style.fontFamily = "monospace";
         tdNis.style.color = "#475569";
         applyCellBorder(tdNis, "#cbd5e1");
         tr.appendChild(tdNis);
 
-        const tdNama = el("td", "px-1.5 py-[2.5px] font-bold", s.nama);
+        const tdNama = el("td", "", s.nama);
+        tdNama.style.padding = "4px 7px";
+        tdNama.style.fontWeight = "700";
         tdNama.style.color = theme ? theme.nameColor : "#0f172a";
         applyCellBorder(tdNama, "#cbd5e1");
         tr.appendChild(tdNama);
 
-        const tdJk = el("td", "px-1 py-[2.5px] text-center font-semibold", s.jk);
+        const tdJk = el("td", "", s.jk);
+        tdJk.style.padding = "4px 4px";
+        tdJk.style.textAlign = "center";
+        tdJk.style.fontWeight = "600";
         tdJk.style.color = "#334155";
         applyCellBorder(tdJk, "#cbd5e1");
         tr.appendChild(tdJk);
@@ -2094,7 +2167,10 @@
         orderedSubjects.forEach((sub) => {
           const val = Number(s.scores[sub] || 0);
           const isBelow = val < kkmVal;
-          const tdVal = el("td", `px-1 py-[2.5px] text-center ${isBelow ? "font-extrabold" : "font-medium"}`, String(val));
+          const tdVal = el("td", "", String(val));
+          tdVal.style.padding = "4px 4px";
+          tdVal.style.textAlign = "center";
+          tdVal.style.fontWeight = isBelow ? "800" : "500";
           if (isBelow) {
             tdVal.style.backgroundColor = "#fecdd3";
             tdVal.style.color = "#9f1239";
@@ -2105,19 +2181,32 @@
           tr.appendChild(tdVal);
         });
 
-        const tdJumlah = el("td", "px-1.5 py-[2.5px] text-center font-extrabold", String(s.jumlah));
+        const tdJumlah = el("td", "", String(s.jumlah));
+        tdJumlah.style.padding = "4px 6px";
+        tdJumlah.style.textAlign = "center";
+        tdJumlah.style.fontWeight = "800";
         tdJumlah.style.color = "#0f172a";
         applyCellBorder(tdJumlah, "#cbd5e1");
         tr.appendChild(tdJumlah);
 
-        const tdAvg = el("td", "px-1.5 py-[2.5px] text-center font-extrabold", s.rataRata.toFixed(2));
+        const tdAvg = el("td", "", s.rataRata.toFixed(2));
+        tdAvg.style.padding = "4px 6px";
+        tdAvg.style.textAlign = "center";
+        tdAvg.style.fontWeight = "800";
         tdAvg.style.color = theme ? theme.nameColor : "#047857";
         applyCellBorder(tdAvg, "#cbd5e1");
         tr.appendChild(tdAvg);
 
-        const tdRank = el("td", "px-1 py-[2px] text-center");
+        const tdRank = el("td", "");
+        tdRank.style.padding = "2.5px 4px";
+        tdRank.style.textAlign = "center";
         applyCellBorder(tdRank, "#cbd5e1");
-        const rankPill = el("span", "inline-block min-w-[22px] px-1.5 py-[1px] rounded font-extrabold", `#${s.peringkat}`);
+        const rankPill = el("span", "", `#${s.peringkat}`);
+        rankPill.style.display = "inline-block";
+        rankPill.style.minWidth = "24px";
+        rankPill.style.padding = "1.5px 6px";
+        rankPill.style.borderRadius = "4px";
+        rankPill.style.fontWeight = "800";
         if (theme) {
           rankPill.style.backgroundColor = theme.badgeBg;
           rankPill.style.border = `1px solid ${theme.badgeBorder}`;
@@ -2134,33 +2223,46 @@
 
       // Baris Ringkasan Bawah: Rata-rata Mapel, Nilai Maksimum, Nilai Minimum (Rata Tengah)
       const appendSummaryRow = ({ label, bg, border, labelColor, subVals, totalVal, avgVal, avgColor }) => {
-        const trSum = el("tr", "font-extrabold");
+        const trSum = el("tr", "");
+        trSum.style.fontWeight = "800";
         trSum.style.backgroundColor = bg;
 
-        const tdLabel = el("td", "px-2 py-1 text-center uppercase tracking-wider", label);
+        const tdLabel = el("td", "", label);
         tdLabel.colSpan = 4;
+        tdLabel.style.padding = "4.5px 8px";
+        tdLabel.style.textAlign = "center";
+        tdLabel.style.textTransform = "uppercase";
+        tdLabel.style.letterSpacing = "0.03em";
         tdLabel.style.color = labelColor;
         applyCellBorder(tdLabel, border);
         trSum.appendChild(tdLabel);
 
         subVals.forEach((valStr) => {
-          const tdSub = el("td", "px-1 py-1 text-center", valStr);
+          const tdSub = el("td", "", valStr);
+          tdSub.style.padding = "4.5px 4px";
+          tdSub.style.textAlign = "center";
           tdSub.style.color = Number(valStr) < kkmVal ? "#9f1239" : labelColor;
           applyCellBorder(tdSub, border);
           trSum.appendChild(tdSub);
         });
 
-        const tdTotal = el("td", "px-1.5 py-1 text-center", totalVal);
+        const tdTotal = el("td", "", totalVal);
+        tdTotal.style.padding = "4.5px 6px";
+        tdTotal.style.textAlign = "center";
         tdTotal.style.color = "#0f172a";
         applyCellBorder(tdTotal, border);
         trSum.appendChild(tdTotal);
 
-        const tdAvgCol = el("td", "px-1.5 py-1 text-center", avgVal);
+        const tdAvgCol = el("td", "", avgVal);
+        tdAvgCol.style.padding = "4.5px 6px";
+        tdAvgCol.style.textAlign = "center";
         tdAvgCol.style.color = avgColor;
         applyCellBorder(tdAvgCol, border);
         trSum.appendChild(tdAvgCol);
 
-        const tdDash = el("td", "px-1.5 py-1 text-center", "-");
+        const tdDash = el("td", "", "-");
+        tdDash.style.padding = "4.5px 6px";
+        tdDash.style.textAlign = "center";
         tdDash.style.color = "#64748b";
         applyCellBorder(tdDash, border);
         trSum.appendChild(tdDash);
@@ -2214,24 +2316,53 @@
       tbl.appendChild(tbody);
       wrapper.appendChild(tbl);
 
-      // Area TTD yang lebih lega
-      const sigGrid = el("div", "print-no-break grid grid-cols-2 gap-16 mt-4 px-14 text-[10.5px] leading-snug text-slate-900");
-      const sLeft = el("div", "");
-      sLeft.appendChild(el("p", "", "Mengetahui,"));
-      sLeft.appendChild(el("p", "font-bold", "Kepala Madrasah,"));
-      sLeft.appendChild(el("div", "h-16"));
-      sLeft.appendChild(el("p", "font-bold underline", appState.settings.kepalaNama));
-      sLeft.appendChild(el("p", "", appState.settings.kepalaNip));
+      // Area TTD proporsional dengan ruang tanda tangan yang jelas
+      const sigGrid = el("div", "print-no-break");
+      sigGrid.style.display = "flex";
+      sigGrid.style.justifyContent = "space-between";
+      sigGrid.style.alignItems = "flex-start";
+      sigGrid.style.marginTop = "16px";
+      sigGrid.style.padding = "0 72px";
+      sigGrid.style.fontSize = "10.5px";
+      sigGrid.style.lineHeight = "1.35";
+      sigGrid.style.color = "#0f172a";
 
-      const sRight = el("div", "pl-16");
-      sRight.appendChild(el("p", "", `${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}`));
-      sRight.appendChild(el("p", "font-bold", `Wali Kelas ${classObj.kelas},`));
-      sRight.appendChild(el("div", "h-16"));
-      sRight.appendChild(el("p", "font-bold underline", wali.nama));
-      sRight.appendChild(el("p", "", wali.nip));
+      const buildSignatureBlock = (topLine, roleLine, nameLine, nipLine) => {
+        const box = el("div", "");
+        box.style.minWidth = "230px";
+        box.appendChild(el("p", "", topLine));
+        const roleP = el("p", "", roleLine);
+        roleP.style.fontWeight = "700";
+        box.appendChild(roleP);
 
-      sigGrid.appendChild(sLeft);
-      sigGrid.appendChild(sRight);
+        const gap = el("div", "");
+        gap.style.height = "56px";
+        box.appendChild(gap);
+
+        const nameP = el("p", "", nameLine);
+        nameP.style.fontWeight = "800";
+        nameP.style.textDecoration = "underline";
+        box.appendChild(nameP);
+        box.appendChild(el("p", "", nipLine));
+        return box;
+      };
+
+      sigGrid.appendChild(
+        buildSignatureBlock(
+          "Mengetahui,",
+          "Kepala Madrasah,",
+          appState.settings.kepalaNama,
+          appState.settings.kepalaNip
+        )
+      );
+      sigGrid.appendChild(
+        buildSignatureBlock(
+          `${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}`,
+          `Wali Kelas ${classObj.kelas},`,
+          wali.nama,
+          wali.nip
+        )
+      );
       wrapper.appendChild(sigGrid);
 
       printArea.appendChild(wrapper);
@@ -2240,7 +2371,7 @@
       // Pastikan seluruh konten muat dalam 1 halaman A4 Landscape
       wrapper.style.zoom = "1";
       wrapper.style.width = "1040px";
-      const maxSinglePageHeight = 695;
+      const maxSinglePageHeight = 705;
       const contentHeight = wrapper.scrollHeight;
       wrapper.style.width = "";
       if (contentHeight > maxSinglePageHeight) {
