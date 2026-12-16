@@ -50,6 +50,15 @@
     }
 
     @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm 10mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
       body * {
         visibility: hidden;
       }
@@ -63,6 +72,16 @@
         width: 100%;
         margin: 0;
         padding: 0;
+      }
+      #print-area table {
+        page-break-inside: auto;
+      }
+      #print-area tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      #print-area thead {
+        display: table-header-group;
       }
       .no-print {
         display: none !important;
@@ -1912,68 +1931,221 @@
         nip: "NIP. -"
       };
       const subjects = classObj.subjects || [];
+      const paiCols = subjects.filter((s) => PAI_SUBJECTS.includes(s));
+      const umumCols = subjects.filter((s) => !PAI_SUBJECTS.includes(s));
       const kkmVal = Number(appState.settings.kkm) || 75;
       const sorted = [...classObj.students].sort((a, b) => a.peringkat - b.peringkat || a.no - b.no);
 
       printArea.innerHTML = "";
-      const wrapper = el("div", "p-4 text-[11px] text-black");
-      wrapper.appendChild(el("div", "text-center font-extrabold text-sm uppercase", appState.settings.namaMadrasah));
-      wrapper.appendChild(el("div", "text-center text-[10px] mb-2", appState.settings.alamatMadrasah));
-      wrapper.appendChild(
+      const wrapper = el("div", "p-2 text-[11px] text-slate-900 font-sans");
+
+      // Kop Madrasah Berwarna
+      const kopBox = el("div", "text-center pb-2 mb-2 border-b-2 border-[#024b30]");
+      kopBox.appendChild(
+        el("div", "text-base font-extrabold uppercase tracking-wide text-[#024b30]", appState.settings.namaMadrasah)
+      );
+      kopBox.appendChild(
+        el("div", "text-[10px] text-slate-600 mt-0.5", appState.settings.alamatMadrasah)
+      );
+      wrapper.appendChild(kopBox);
+
+      // Banner Judul Legger Berwarna
+      const titleBanner = el(
+        "div",
+        "flex items-center justify-between px-3 py-1.5 mb-2.5 rounded-lg bg-[#024b30] text-white text-[10px] font-bold"
+      );
+      titleBanner.appendChild(
         el(
-          "div",
-          "text-center font-bold text-xs border-y border-black py-1 mb-3",
+          "span",
+          "uppercase tracking-wider",
           `LEGGER NILAI & PERINGKAT — KELAS ${classObj.kelas} • SEMESTER ${classObj.semester.toUpperCase()} • TAHUN AJARAN ${classObj.tahunAjaran}`
         )
       );
+      titleBanner.appendChild(
+        el("span", "px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold", `KKM: ${kkmVal}`)
+      );
+      wrapper.appendChild(titleBanner);
 
-      const tbl = el("table", "w-full border-collapse border border-black text-[10px]");
-      const thRow = el("tr", "bg-slate-100 font-bold");
-      ["No", "NIS", "Nama Siswa", "JK", ...subjects, "Jumlah", "Rata2", "Rank"].forEach((h) => {
-        thRow.appendChild(el("th", "border border-black px-1.5 py-1 text-center", h));
-      });
+      // Tabel Nilai Berwarna (2-Level Header PAI & UMUM)
+      const tbl = el("table", "w-full border-collapse border border-slate-400 text-[10px]");
       const thead = el("thead");
-      thead.appendChild(thRow);
+
+      const trHead1 = el("tr", "font-extrabold text-center");
+      [
+        { label: "No", cls: "border border-slate-400 bg-[#024b30] text-white px-1.5 py-1.5 w-7" },
+        { label: "NIS", cls: "border border-slate-400 bg-[#024b30] text-white px-2 py-1.5 w-16" },
+        { label: "Nama Siswa", cls: "border border-slate-400 bg-[#024b30] text-white px-2.5 py-1.5 text-left" },
+        { label: "JK", cls: "border border-slate-400 bg-[#024b30] text-white px-1.5 py-1.5 w-7" }
+      ].forEach((col) => {
+        const th = el("th", col.cls, col.label);
+        th.rowSpan = 2;
+        trHead1.appendChild(th);
+      });
+
+      if (paiCols.length > 0) {
+        const thPai = el(
+          "th",
+          "border border-slate-400 bg-[#d1fae5] text-[#065f46] px-1.5 py-1 text-center font-extrabold",
+          "KELOMPOK PAI"
+        );
+        thPai.colSpan = paiCols.length;
+        trHead1.appendChild(thPai);
+      }
+
+      if (umumCols.length > 0) {
+        const thUmum = el(
+          "th",
+          "border border-slate-400 bg-[#e0f2fe] text-[#075985] px-1.5 py-1 text-center font-extrabold",
+          "KELOMPOK UMUM"
+        );
+        thUmum.colSpan = umumCols.length;
+        trHead1.appendChild(thUmum);
+      }
+
+      [
+        { label: "Jumlah", cls: "border border-slate-400 bg-[#024b30] text-white px-2 py-1.5 w-12" },
+        { label: "Rata-rata", cls: "border border-slate-400 bg-[#024b30] text-white px-2 py-1.5 w-12" },
+        { label: "Peringkat", cls: "border border-slate-400 bg-[#065f46] text-amber-300 px-2 py-1.5 w-16" }
+      ].forEach((col) => {
+        const th = el("th", col.cls, col.label);
+        th.rowSpan = 2;
+        trHead1.appendChild(th);
+      });
+
+      const trHead2 = el("tr", "font-bold text-center text-[9.5px]");
+      subjects.forEach((sub) => {
+        const isPai = PAI_SUBJECTS.includes(sub);
+        trHead2.appendChild(
+          el(
+            "th",
+            `border border-slate-400 px-1 py-1 ${
+              isPai ? "bg-[#ecfdf5] text-[#065f46]" : "bg-[#f0f9ff] text-[#075985]"
+            }`,
+            sub
+          )
+        );
+      });
+
+      thead.appendChild(trHead1);
+      thead.appendChild(trHead2);
       tbl.appendChild(thead);
 
+      // Isi Baris Siswa dengan Warna Juara 1, 2, 3 & Nilai < KKM
       const tbody = el("tbody");
-      sorted.forEach((s) => {
-        const tr = el("tr");
-        tr.appendChild(el("td", "border border-black px-1 py-1 text-center", String(s.no)));
-        tr.appendChild(el("td", "border border-black px-1 py-1 text-center", s.nis));
-        tr.appendChild(el("td", "border border-black px-1.5 py-1 font-semibold", s.nama));
-        tr.appendChild(el("td", "border border-black px-1 py-1 text-center", s.jk));
+      sorted.forEach((s, rowIdx) => {
+        let rowBg = rowIdx % 2 === 1 ? "bg-slate-50/70" : "bg-white";
+        let rankCellCls = "border border-slate-400 px-1.5 py-1 text-center font-bold bg-[#ecfdf5] text-[#065f46]";
+        let rankText = `#${s.peringkat}`;
+
+        if (s.peringkat === 1) {
+          rowBg = "bg-[#fefce8]";
+          rankCellCls = "border border-slate-400 px-1.5 py-1 text-center font-extrabold bg-[#facc15] text-[#422006]";
+          rankText = "1 • Juara 1";
+        } else if (s.peringkat === 2) {
+          rowBg = "bg-[#f1f5f9]";
+          rankCellCls = "border border-slate-400 px-1.5 py-1 text-center font-extrabold bg-[#cbd5e1] text-[#0f172a]";
+          rankText = "2 • Juara 2";
+        } else if (s.peringkat === 3) {
+          rowBg = "bg-[#fff7ed]";
+          rankCellCls = "border border-slate-400 px-1.5 py-1 text-center font-extrabold bg-[#fdba74] text-[#431407]";
+          rankText = "3 • Juara 3";
+        }
+
+        const tr = el("tr", rowBg);
+        tr.appendChild(el("td", "border border-slate-400 px-1 py-1 text-center", String(s.no)));
+        tr.appendChild(el("td", "border border-slate-400 px-1.5 py-1 text-center font-mono text-[9.5px]", s.nis));
+        tr.appendChild(
+          el(
+            "td",
+            `border border-slate-400 px-2 py-1 ${s.peringkat <= 3 ? "font-extrabold text-slate-950" : "font-semibold"}`,
+            s.nama
+          )
+        );
+        tr.appendChild(el("td", "border border-slate-400 px-1 py-1 text-center", s.jk));
+
         subjects.forEach((sub) => {
           const val = Number(s.scores[sub] || 0);
-          tr.appendChild(
-            el(
-              "td",
-              `border border-black px-1 py-1 text-center ${val < kkmVal ? "font-bold underline" : ""}`,
-              String(val)
-            )
+          const isBelowKkm = val < kkmVal;
+          const tdScore = el(
+            "td",
+            `border border-slate-400 px-1 py-1 text-center ${
+              isBelowKkm ? "bg-[#ffe4e6] text-[#be123c] font-extrabold" : "text-slate-800"
+            }`,
+            String(val)
           );
+          if (isBelowKkm) {
+            tdScore.style.backgroundColor = "#ffe4e6";
+            tdScore.style.color = "#be123c";
+          }
+          tr.appendChild(tdScore);
         });
-        tr.appendChild(el("td", "border border-black px-1.5 py-1 text-center font-bold", String(s.jumlah)));
-        tr.appendChild(el("td", "border border-black px-1.5 py-1 text-center font-bold", s.rataRata.toFixed(2)));
-        tr.appendChild(el("td", "border border-black px-1.5 py-1 text-center font-extrabold", String(s.peringkat)));
+
+        tr.appendChild(el("td", "border border-slate-400 px-1.5 py-1 text-center font-extrabold text-slate-900", String(s.jumlah)));
+        tr.appendChild(el("td", "border border-slate-400 px-1.5 py-1 text-center font-extrabold text-[#065f46]", s.rataRata.toFixed(2)));
+        tr.appendChild(el("td", rankCellCls, rankText));
         tbody.appendChild(tr);
       });
       tbl.appendChild(tbody);
+
+      // Baris Footer Rata-Rata Kelas
+      const tfoot = el("tfoot");
+      const trFoot = el("tr", "bg-[#ecfdf5] font-extrabold text-[#024b30]");
+      const tdFootLabel = el("td", "border border-slate-400 px-2 py-1 text-right uppercase text-[9.5px]", "Rata-rata Mata Pelajaran");
+      tdFootLabel.colSpan = 4;
+      trFoot.appendChild(tdFootLabel);
+
+      subjects.forEach((sub) => {
+        const avgSub = (
+          sorted.reduce((acc, stu) => acc + Number(stu.scores[sub] || 0), 0) / sorted.length
+        ).toFixed(1);
+        trFoot.appendChild(el("td", "border border-slate-400 px-1 py-1 text-center", avgSub));
+      });
+
+      const avgTotal = (sorted.reduce((acc, stu) => acc + stu.jumlah, 0) / sorted.length).toFixed(1);
+      const avgClass = (sorted.reduce((acc, stu) => acc + stu.rataRata, 0) / sorted.length).toFixed(2);
+      trFoot.appendChild(el("td", "border border-slate-400 px-1.5 py-1 text-center", avgTotal));
+      trFoot.appendChild(el("td", "border border-slate-400 px-1.5 py-1 text-center", avgClass));
+      trFoot.appendChild(el("td", "border border-slate-400 px-1.5 py-1 text-center", "-"));
+      tfoot.appendChild(trFoot);
+      tbl.appendChild(tfoot);
+
       wrapper.appendChild(tbl);
 
-      const sigGrid = el("div", "grid grid-cols-2 gap-8 mt-6 text-[11px]");
-      const sLeft = el("div", "pl-8");
+      // Legenda Warna Cetak
+      const legendRow = el("div", "flex flex-wrap items-center gap-4 mt-2 text-[9.5px] text-slate-700 font-semibold");
+      const legends = [
+        { bg: "#facc15", border: "#ca8a04", label: "Peringkat 1 (Juara 1)" },
+        { bg: "#cbd5e1", border: "#64748b", label: "Peringkat 2 (Juara 2)" },
+        { bg: "#fdba74", border: "#ea580c", label: "Peringkat 3 (Juara 3)" },
+        { bg: "#ffe4e6", border: "#e11d48", label: `Nilai di bawah KKM (< ${kkmVal})` }
+      ];
+      legends.forEach((item) => {
+        const itemSpan = el("span", "inline-flex items-center gap-1.5");
+        const swatch = el("span", "inline-block w-3 h-3 rounded-xs border");
+        swatch.style.backgroundColor = item.bg;
+        swatch.style.borderColor = item.border;
+        itemSpan.appendChild(swatch);
+        itemSpan.appendChild(document.createTextNode(item.label));
+        legendRow.appendChild(itemSpan);
+      });
+      wrapper.appendChild(legendRow);
+
+      // Blok Tanda Tangan Kepala Madrasah & Wali Kelas
+      const sigGrid = el("div", "grid grid-cols-2 gap-8 mt-4 text-[10.5px]");
+      sigGrid.style.pageBreakInside = "avoid";
+
+      const sLeft = el("div", "pl-12");
       sLeft.appendChild(el("p", "", "Mengetahui,"));
       sLeft.appendChild(el("p", "font-bold", "Kepala Madrasah,"));
-      sLeft.appendChild(el("div", "h-14"));
-      sLeft.appendChild(el("p", "font-bold underline", appState.settings.kepalaNama));
+      sLeft.appendChild(el("div", "h-12"));
+      sLeft.appendChild(el("p", "font-extrabold underline", appState.settings.kepalaNama));
       sLeft.appendChild(el("p", "", appState.settings.kepalaNip));
 
-      const sRight = el("div", "pl-20");
+      const sRight = el("div", "pl-28");
       sRight.appendChild(el("p", "", `${appState.settings.tempatCetak}, ${appState.settings.tglMasehi}`));
       sRight.appendChild(el("p", "font-bold", `Wali Kelas ${classObj.kelas},`));
-      sRight.appendChild(el("div", "h-14"));
-      sRight.appendChild(el("p", "font-bold underline", wali.nama));
+      sRight.appendChild(el("div", "h-12"));
+      sRight.appendChild(el("p", "font-extrabold underline", wali.nama));
       sRight.appendChild(el("p", "", wali.nip));
 
       sigGrid.appendChild(sLeft);
