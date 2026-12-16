@@ -344,6 +344,14 @@
       </div>
 
       <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">Arsip Periode Aktif</span>
+            <p class="text-[11px] text-slate-600">File otomatis disimpan ke arsip sesuai Tahun Ajaran &amp; Semester pada file Excel (atau periode terpilih).</p>
+          </div>
+          <select id="upload-period-selector" onchange="selectPeriod(this.value)" class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs font-extrabold text-emerald-950 outline-none cursor-pointer shrink-0"></select>
+        </div>
+
         <div>
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5">Status Kelengkapan 6 Kelas:</h4>
           <div id="import-six-classes-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -564,19 +572,23 @@
             </div>
           </div>
 
-          <!-- Semester -->
+          <!-- Periode Arsip (Tahun Ajaran & Semester) -->
           <div class="pt-3 sm:pt-0 sm:pl-4">
             <div class="pl-3 border-l-4 border-emerald-600">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">SEMESTER</div>
-              <div id="info-semester" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">Ganjil</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">PERIODE ARSIP</div>
+              <select id="period-selector" onchange="selectPeriod(this.value)" class="mt-0.5 w-full text-xs sm:text-sm font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer pr-2"></select>
             </div>
           </div>
 
-          <!-- Tahun Ajaran -->
+          <!-- Semester & Tahun Ajaran Aktif -->
           <div class="pt-3 sm:pt-0 sm:pl-4">
             <div class="pl-3 border-l-4 border-emerald-600">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">TAHUN AJARAN</div>
-              <div id="info-tahun" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">2026/2027</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">SEMESTER &amp; TAHUN</div>
+              <div class="mt-0.5 flex items-baseline gap-1.5">
+                <span id="info-semester" class="text-sm sm:text-base font-extrabold text-slate-900">Ganjil</span>
+                <span class="text-slate-300">•</span>
+                <span id="info-tahun" class="text-xs sm:text-sm font-bold text-slate-600">2026/2027</span>
+              </div>
             </div>
           </div>
 
@@ -918,9 +930,11 @@
     const appState = {
       user: null,
       selectedKelas: "I",
+      selectedPeriod: "2026/2027__Ganjil",
       tieRule: "standard",
       pendingUploadClass: null,
       pendingCloudSync: { settings: false, classes: [] },
+      archives: {},
       leggerData: {},
       settings: {
         namaMadrasah: "MIS NURUL ISLAM",
@@ -951,6 +965,90 @@
     let firebaseUserId = "";
     let unsubConfig = null;
     let unsubLegger = null;
+
+    function normalizeTahunAjaran(val) {
+      return String(val || appState.settings.tahunAjaran || "2026/2027").trim().replace(/\s+/g, "");
+    }
+
+    function normalizeSemester(val) {
+      const s = String(val || appState.settings.semester || "Ganjil").trim().toLowerCase();
+      if (s.includes("genap") || s === "2" || s === "ii" || /\b(sem|semester)\s*[:\-]?\s*2\b/.test(s)) {
+        return "Genap";
+      }
+      return "Ganjil";
+    }
+
+    function makePeriodKey(tahunAjaran, semester) {
+      return `${normalizeTahunAjaran(tahunAjaran)}__${normalizeSemester(semester)}`;
+    }
+
+    function parsePeriodKey(periodKey) {
+      const parts = String(periodKey || "").split("__");
+      return {
+        tahunAjaran: normalizeTahunAjaran(parts[0]),
+        semester: normalizeSemester(parts[1])
+      };
+    }
+
+    function makeFirestoreDocId(periodKey, kelasKey) {
+      return `${String(periodKey || "").replace(/\//g, "-")}__${kelasKey}`;
+    }
+
+    function formatPeriodLabel(periodKey) {
+      const { tahunAjaran, semester } = parsePeriodKey(periodKey);
+      return `${tahunAjaran} • ${semester}`;
+    }
+
+    function ensurePeriodBucket(periodKey) {
+      const key = periodKey || makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+      if (!appState.archives || typeof appState.archives !== "object") {
+        appState.archives = {};
+      }
+      if (!appState.archives[key] || typeof appState.archives[key] !== "object") {
+        appState.archives[key] = {};
+      }
+      return appState.archives[key];
+    }
+
+    function syncActivePeriodAlias() {
+      const fallbackKey = makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+      if (!appState.selectedPeriod) {
+        const existingKeys = Object.keys(appState.archives || {});
+        appState.selectedPeriod = existingKeys.includes(fallbackKey)
+          ? fallbackKey
+          : existingKeys[0] || fallbackKey;
+      }
+      appState.leggerData = ensurePeriodBucket(appState.selectedPeriod);
+    }
+
+    function makeSyncClassKey(periodKey, kelasKey) {
+      return `${periodKey}||${kelasKey}`;
+    }
+
+    function parseSyncClassKey(syncKey) {
+      if (String(syncKey || "").includes("||")) {
+        const [periodKey, kelasKey] = String(syncKey).split("||");
+        return { periodKey, kelasKey };
+      }
+      return { periodKey: appState.selectedPeriod, kelasKey: String(syncKey || "") };
+    }
+
+    function getSortedPeriodKeys() {
+      const keys = new Set(Object.keys(appState.archives || {}));
+      const settingsKey = makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+      keys.add(settingsKey);
+      if (appState.selectedPeriod) keys.add(appState.selectedPeriod);
+
+      return Array.from(keys).sort((a, b) => {
+        const pa = parsePeriodKey(a);
+        const pb = parsePeriodKey(b);
+        if (pb.tahunAjaran !== pa.tahunAjaran) {
+          return pb.tahunAjaran.localeCompare(pa.tahunAjaran);
+        }
+        if (pa.semester === pb.semester) return 0;
+        return pa.semester === "Genap" ? -1 : 1;
+      });
+    }
 
     // =========================================================================
     // HELPER DOM & TOAST & MODAL
@@ -1180,14 +1278,17 @@
       }
     }
 
-    async function saveClassToFirestore(kelasKey, classDataObj, silent = false) {
+    async function saveClassToFirestore(kelasKey, classDataObj, silent = false, periodKeyOverride = "") {
       if (!db || !firebaseUser || !classDataObj) return false;
+      const periodKey = periodKeyOverride || makePeriodKey(classDataObj.tahunAjaran, classDataObj.semester);
+      const docId = makeFirestoreDocId(periodKey, kelasKey);
       try {
         const leggerCol = collection(db, "artifacts", appId, "public", "data", "rdm_legger");
-        await setDoc(doc(leggerCol, kelasKey), {
+        await setDoc(doc(leggerCol, docId), {
+          periodKey: periodKey,
           kelas: kelasKey,
-          semester: classDataObj.semester || appState.settings.semester,
-          tahunAjaran: classDataObj.tahunAjaran || appState.settings.tahunAjaran,
+          semester: normalizeSemester(classDataObj.semester || appState.settings.semester),
+          tahunAjaran: normalizeTahunAjaran(classDataObj.tahunAjaran || appState.settings.tahunAjaran),
           madrasah: classDataObj.madrasah || appState.settings.namaMadrasah,
           subjects: classDataObj.subjects || [],
           studentsJson: JSON.stringify(classDataObj.students || []),
@@ -1196,7 +1297,7 @@
           updatedBy: firebaseUserId
         });
         if (!silent) {
-          showToast(`Data Kelas ${kelasKey} tersinkron ke Firebase Firestore!`, "success");
+          showToast(`Data Kelas ${kelasKey} (${formatPeriodLabel(periodKey)}) tersinkron ke Firebase Firestore!`, "success");
         }
         return true;
       } catch (err) {
@@ -1221,10 +1322,10 @@
       updateSyncBadge("connecting", "Menunggu Sinkron Otomatis...");
     }
 
-    function markPendingClassSync(kelasKey) {
+    function markPendingClassSync(syncKey) {
       if (!appState.pendingCloudSync) appState.pendingCloudSync = { settings: false, classes: [] };
-      if (!appState.pendingCloudSync.classes.includes(kelasKey)) {
-        appState.pendingCloudSync.classes.push(kelasKey);
+      if (!appState.pendingCloudSync.classes.includes(syncKey)) {
+        appState.pendingCloudSync.classes.push(syncKey);
       }
       saveStateToLocal();
       updateSyncBadge("connecting", "Menunggu Sinkron Otomatis...");
@@ -1252,11 +1353,13 @@
         }
 
         const remainingClasses = [];
-        for (const k of appState.pendingCloudSync.classes) {
-          const classObj = appState.leggerData[k];
+        for (const rawKey of appState.pendingCloudSync.classes) {
+          const { periodKey, kelasKey } = parseSyncClassKey(rawKey);
+          const periodMap = appState.archives[periodKey];
+          const classObj = (periodMap && periodMap[kelasKey]) || appState.leggerData[kelasKey];
           if (!classObj) continue;
-          const okClass = await saveClassToFirestore(k, classObj, true);
-          if (!okClass) remainingClasses.push(k);
+          const okClass = await saveClassToFirestore(kelasKey, classObj, true, periodKey);
+          if (!okClass) remainingClasses.push(makeSyncClassKey(periodKey, kelasKey));
         }
         appState.pendingCloudSync.classes = remainingClasses;
         saveStateToLocal();
@@ -1284,16 +1387,18 @@
       return ok;
     }
 
-    async function saveClassWithAutoSync(kelasKey, classObj) {
-      const ok = await saveClassToFirestore(kelasKey, classObj, true);
+    async function saveClassWithAutoSync(kelasKey, classObj, periodKeyOverride = "") {
+      const periodKey = periodKeyOverride || makePeriodKey(classObj.tahunAjaran, classObj.semester);
+      const syncKey = makeSyncClassKey(periodKey, kelasKey);
+      const ok = await saveClassToFirestore(kelasKey, classObj, true, periodKey);
       if (ok) {
         if (appState.pendingCloudSync && Array.isArray(appState.pendingCloudSync.classes)) {
-          appState.pendingCloudSync.classes = appState.pendingCloudSync.classes.filter((c) => c !== kelasKey);
+          appState.pendingCloudSync.classes = appState.pendingCloudSync.classes.filter((c) => c !== syncKey && c !== kelasKey);
         }
         saveStateToLocal();
         if (!hasPendingCloudItems()) updateSyncBadge("online", "Sinkron Otomatis Aktif");
       } else {
-        markPendingClassSync(kelasKey);
+        markPendingClassSync(syncKey);
       }
       return ok;
     }
@@ -1301,9 +1406,12 @@
     async function seedInitialLeggerToFirestore() {
       if (!db || !firebaseUser) return false;
       let allOk = true;
-      for (const k of Object.keys(appState.leggerData)) {
-        const ok = await saveClassWithAutoSync(k, appState.leggerData[k]);
-        if (!ok) allOk = false;
+      for (const pKey of Object.keys(appState.archives || {})) {
+        const periodMap = appState.archives[pKey] || {};
+        for (const k of Object.keys(periodMap)) {
+          const ok = await saveClassWithAutoSync(k, periodMap[k], pKey);
+          if (!ok) allOk = false;
+        }
       }
       const cfgOk = await saveSettingsWithAutoSync(true);
       return allOk && cfgOk;
@@ -1351,6 +1459,7 @@
               appState.waliKelas = { ...appState.waliKelas, ...data.waliKelasMap };
             }
           });
+          syncActivePeriodAlias();
           applyRankingRuleAllClasses();
           saveStateToLocal();
           refreshAllUI();
@@ -1380,35 +1489,56 @@
             return;
           }
           const pendingClasses = (appState.pendingCloudSync && appState.pendingCloudSync.classes) || [];
-          const syncedData = {};
+          const syncedArchives = {};
+          const docPriority = {};
+
           snapshot.forEach((docSnap) => {
-            if (pendingClasses.includes(docSnap.id) && appState.leggerData[docSnap.id]) {
-              syncedData[docSnap.id] = appState.leggerData[docSnap.id];
+            const d = docSnap.data();
+            const isPeriodScoped = docSnap.id.includes("__");
+            const kelasKey = d.kelas || (isPeriodScoped ? docSnap.id.split("__").pop() : docSnap.id);
+            const sem = normalizeSemester(d.semester || appState.settings.semester);
+            const ta = normalizeTahunAjaran(d.tahunAjaran || appState.settings.tahunAjaran);
+            const pKey = d.periodKey || makePeriodKey(ta, sem);
+            const syncKey = makeSyncClassKey(pKey, kelasKey);
+
+            if (!syncedArchives[pKey]) syncedArchives[pKey] = {};
+            if ((pendingClasses.includes(syncKey) || pendingClasses.includes(kelasKey)) && appState.archives[pKey] && appState.archives[pKey][kelasKey]) {
+              syncedArchives[pKey][kelasKey] = appState.archives[pKey][kelasKey];
               return;
             }
-            const d = docSnap.data();
+
+            if (syncedArchives[pKey][kelasKey] && docPriority[syncKey] && !isPeriodScoped) {
+              return;
+            }
+
             let parsedStudents = [];
             try {
               parsedStudents = d.studentsJson ? JSON.parse(d.studentsJson) : (d.students || []);
             } catch (e) {
               parsedStudents = [];
             }
-            syncedData[docSnap.id] = {
-              kelas: d.kelas || docSnap.id,
-              semester: d.semester || appState.settings.semester,
-              tahunAjaran: d.tahunAjaran || appState.settings.tahunAjaran,
+            syncedArchives[pKey][kelasKey] = {
+              kelas: kelasKey,
+              semester: sem,
+              tahunAjaran: ta,
               madrasah: d.madrasah || appState.settings.namaMadrasah,
               subjects: d.subjects || [],
               students: parsedStudents
             };
+            docPriority[syncKey] = isPeriodScoped;
           });
-          pendingClasses.forEach((k) => {
-            if (!syncedData[k] && appState.leggerData[k]) {
-              syncedData[k] = appState.leggerData[k];
+
+          pendingClasses.forEach((rawKey) => {
+            const { periodKey, kelasKey } = parseSyncClassKey(rawKey);
+            if (appState.archives[periodKey] && appState.archives[periodKey][kelasKey]) {
+              if (!syncedArchives[periodKey]) syncedArchives[periodKey] = {};
+              syncedArchives[periodKey][kelasKey] = appState.archives[periodKey][kelasKey];
             }
           });
-          if (Object.keys(syncedData).length > 0) {
-            appState.leggerData = syncedData;
+
+          if (Object.keys(syncedArchives).length > 0) {
+            appState.archives = syncedArchives;
+            syncActivePeriodAlias();
             applyRankingRuleAllClasses();
             saveStateToLocal();
             refreshAllUI();
@@ -1430,6 +1560,8 @@
         localStorage.setItem(
           "rdm_rangking_state_v2",
           JSON.stringify({
+            archives: appState.archives,
+            selectedPeriod: appState.selectedPeriod,
             leggerData: appState.leggerData,
             settings: appState.settings,
             waliKelas: appState.waliKelas,
@@ -1447,17 +1579,34 @@
         const raw = localStorage.getItem("rdm_rangking_state_v2");
         if (!raw) return false;
         const parsed = JSON.parse(raw);
+        if (parsed.settings) appState.settings = { ...appState.settings, ...parsed.settings };
+        if (parsed.waliKelas) appState.waliKelas = { ...appState.waliKelas, ...parsed.waliKelas };
+        if (parsed.tieRule) appState.tieRule = parsed.tieRule;
+        if (parsed.pendingCloudSync) {
+          appState.pendingCloudSync = {
+            settings: Boolean(parsed.pendingCloudSync.settings),
+            classes: Array.isArray(parsed.pendingCloudSync.classes) ? parsed.pendingCloudSync.classes : []
+          };
+        }
+
+        if (parsed.archives && Object.keys(parsed.archives).length > 0) {
+          appState.archives = parsed.archives;
+          appState.selectedPeriod = parsed.selectedPeriod || makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+          syncActivePeriodAlias();
+          return true;
+        }
+
         if (parsed.leggerData && Object.keys(parsed.leggerData).length > 0) {
-          appState.leggerData = parsed.leggerData;
-          if (parsed.settings) appState.settings = { ...appState.settings, ...parsed.settings };
-          if (parsed.waliKelas) appState.waliKelas = { ...appState.waliKelas, ...parsed.waliKelas };
-          if (parsed.tieRule) appState.tieRule = parsed.tieRule;
-          if (parsed.pendingCloudSync) {
-            appState.pendingCloudSync = {
-              settings: Boolean(parsed.pendingCloudSync.settings),
-              classes: Array.isArray(parsed.pendingCloudSync.classes) ? parsed.pendingCloudSync.classes : []
-            };
-          }
+          const migratedArchives = {};
+          Object.entries(parsed.leggerData).forEach(([k, cObj]) => {
+            if (!cObj) return;
+            const pKey = makePeriodKey(cObj.tahunAjaran || appState.settings.tahunAjaran, cObj.semester || appState.settings.semester);
+            if (!migratedArchives[pKey]) migratedArchives[pKey] = {};
+            migratedArchives[pKey][k] = cObj;
+          });
+          appState.archives = migratedArchives;
+          appState.selectedPeriod = makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+          syncActivePeriodAlias();
           return true;
         }
       } catch (e) {
@@ -1717,7 +1866,9 @@
     }
 
     function applyRankingRuleAllClasses() {
-      Object.values(appState.leggerData).forEach((cObj) => computeRanksForClass(cObj));
+      Object.values(appState.archives || {}).forEach((periodMap) => {
+        Object.values(periodMap || {}).forEach((cObj) => computeRanksForClass(cObj));
+      });
     }
 
     function onTieRuleChange() {
@@ -1731,6 +1882,17 @@
       }
     }
 
+    function selectPeriod(periodKey) {
+      if (!periodKey) return;
+      ensurePeriodBucket(periodKey);
+      appState.selectedPeriod = periodKey;
+      syncActivePeriodAlias();
+      applyRankingRuleAllClasses();
+      saveStateToLocal();
+      renderSixClassesStatusGrid();
+      refreshAllUI();
+    }
+
     function selectKelas(k) {
       appState.selectedKelas = k;
       const sel = document.getElementById("class-selector");
@@ -1738,11 +1900,31 @@
       refreshAllUI();
     }
 
+    function renderPeriodSelectors() {
+      const keys = getSortedPeriodKeys();
+      ["period-selector", "upload-period-selector"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = "";
+        keys.forEach((pKey) => {
+          const periodMap = appState.archives[pKey] || {};
+          const filledCount = Object.values(periodMap).filter((c) => c && c.students && c.students.length > 0).length;
+          const opt = document.createElement("option");
+          opt.value = pKey;
+          opt.textContent = `${formatPeriodLabel(pKey)} (${filledCount} Kelas)`;
+          if (pKey === appState.selectedPeriod) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
     function refreshAllUI() {
+      syncActivePeriodAlias();
       const tieSel = document.getElementById("tie-rule-select");
       if (tieSel && tieSel.value !== appState.tieRule) {
         tieSel.value = appState.tieRule;
       }
+      renderPeriodSelectors();
       renderIdentityBar();
       renderPodiumCards();
       renderKpiCards();
@@ -1760,12 +1942,13 @@
         students.length > 0
           ? (students.reduce((acc, s) => acc + s.rataRata, 0) / students.length).toFixed(2)
           : "0.00";
+      const { tahunAjaran, semester } = parsePeriodKey(appState.selectedPeriod);
 
       document.getElementById("info-madrasah").textContent = appState.settings.namaMadrasah;
       document.getElementById("info-semester").textContent =
-        (classObj && classObj.semester) || appState.settings.semester;
+        (classObj && classObj.semester) || semester || appState.settings.semester;
       document.getElementById("info-tahun").textContent =
-        (classObj && classObj.tahunAjaran) || appState.settings.tahunAjaran;
+        (classObj && classObj.tahunAjaran) || tahunAjaran || appState.settings.tahunAjaran;
       document.getElementById("info-populasi").textContent = `${students.length} Siswa • Rata2 ${avgAll}`;
     }
 
@@ -2397,6 +2580,11 @@
         }
       });
 
+      const nextPeriodKey = makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+      ensurePeriodBucket(nextPeriodKey);
+      appState.selectedPeriod = nextPeriodKey;
+      syncActivePeriodAlias();
+
       applyRankingRuleAllClasses();
       saveStateToLocal();
       refreshAllUI();
@@ -2422,6 +2610,7 @@
         openLoginModal();
         return;
       }
+      renderPeriodSelectors();
       renderSixClassesStatusGrid();
       openModal("upload-modal");
     }
@@ -2526,10 +2715,14 @@
             continue;
           }
 
-          appState.leggerData[parsed.kelas] = parsed;
-          computeRanksForClass(appState.leggerData[parsed.kelas]);
+          const targetPeriodKey = makePeriodKey(parsed.tahunAjaran, parsed.semester);
+          const periodBucket = ensurePeriodBucket(targetPeriodKey);
+          periodBucket[parsed.kelas] = parsed;
+          appState.selectedPeriod = targetPeriodKey;
+          syncActivePeriodAlias();
+          computeRanksForClass(periodBucket[parsed.kelas]);
           saveStateToLocal();
-          const savedCloud = await saveClassWithAutoSync(parsed.kelas, parsed);
+          const savedCloud = await saveClassWithAutoSync(parsed.kelas, parsed, targetPeriodKey);
           if (!savedCloud) cloudErrorCount += 1;
 
           logList.appendChild(
@@ -2537,8 +2730,8 @@
               "li",
               savedCloud ? "text-emerald-700 font-semibold anim-fade-slide-up" : "text-amber-700 font-semibold anim-fade-slide-up",
               savedCloud
-                ? `✓ ${file.name} → Kelas ${parsed.kelas} (${parsed.students.length} siswa, ${parsed.subjects.length} mapel) tersimpan lokal & otomatis ke Cloud.`
-                : `⏳ ${file.name} → Kelas ${parsed.kelas} tersimpan lokal, akan otomatis disinkronkan saat Cloud terhubung.`
+                ? `✓ ${file.name} → Kelas ${parsed.kelas} [${formatPeriodLabel(targetPeriodKey)}] (${parsed.students.length} siswa) tersimpan lokal & otomatis ke Cloud.`
+                : `⏳ ${file.name} → Kelas ${parsed.kelas} [${formatPeriodLabel(targetPeriodKey)}] tersimpan lokal, akan otomatis disinkronkan saat Cloud terhubung.`
             )
           );
           selectKelas(parsed.kelas);
@@ -2568,8 +2761,10 @@
 
     function exportBackupJson() {
       const payload = {
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
+        selectedPeriod: appState.selectedPeriod,
+        archives: appState.archives,
         leggerData: appState.leggerData,
         settings: appState.settings,
         waliKelas: appState.waliKelas,
@@ -2595,17 +2790,34 @@
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!parsed || !parsed.leggerData || typeof parsed.leggerData !== "object") {
+          const hasArchives = parsed && parsed.archives && typeof parsed.archives === "object";
+          const hasLegacy = parsed && parsed.leggerData && typeof parsed.leggerData === "object";
+          if (!hasArchives && !hasLegacy) {
             hideActionOverlay();
             showToast("Format file backup tidak valid.", "error");
             return;
           }
-          appState.leggerData = parsed.leggerData;
           if (parsed.settings) appState.settings = { ...appState.settings, ...parsed.settings };
           if (parsed.waliKelas) appState.waliKelas = { ...appState.waliKelas, ...parsed.waliKelas };
           if (parsed.tieRule === "standard" || parsed.tieRule === "sequential") {
             appState.tieRule = parsed.tieRule;
           }
+          if (hasArchives) {
+            appState.archives = parsed.archives;
+            appState.selectedPeriod =
+              parsed.selectedPeriod || makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+          } else {
+            const migrated = {};
+            Object.entries(parsed.leggerData).forEach(([k, cObj]) => {
+              if (!cObj) return;
+              const pKey = makePeriodKey(cObj.tahunAjaran || appState.settings.tahunAjaran, cObj.semester || appState.settings.semester);
+              if (!migrated[pKey]) migrated[pKey] = {};
+              migrated[pKey][k] = cObj;
+            });
+            appState.archives = migrated;
+            appState.selectedPeriod = makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+          }
+          syncActivePeriodAlias();
           applyRankingRuleAllClasses();
           saveStateToLocal();
           renderSixClassesStatusGrid();
@@ -2614,7 +2826,7 @@
           if (firebaseUser) {
             await seedInitialLeggerToFirestore();
           }
-          showActionOverlay("success", "Backup Berhasil Dipulihkan!", "Seluruh data kelas & pengaturan siap digunakan");
+          showActionOverlay("success", "Backup Berhasil Dipulihkan!", "Seluruh arsip periode & pengaturan siap digunakan");
           await waitMs(650);
           hideActionOverlay();
           showToast("Data backup berhasil dipulihkan!", "success");
@@ -2654,9 +2866,16 @@
       }
       if (!ALL_CLASSES.includes(detectedKelas)) detectedKelas = appState.selectedKelas;
 
-      const semester = String((rows[1] && rows[1][4]) || appState.settings.semester).trim() || appState.settings.semester;
+      const activePeriodInfo = parsePeriodKey(appState.selectedPeriod);
+      const rawSemCell = String((rows[1] && rows[1][4]) || "").trim();
+      const rawTaCell = String((rows[2] && rows[2][4]) || "").trim();
+      const semester = /ganjil|genap|^(1|2|i|ii)$/i.test(rawSemCell)
+        ? normalizeSemester(rawSemCell)
+        : activePeriodInfo.semester || normalizeSemester(appState.settings.semester);
       const madrasah = String((rows[2] && rows[2][1]) || appState.settings.namaMadrasah).trim() || appState.settings.namaMadrasah;
-      const tahunAjaran = String((rows[2] && rows[2][4]) || appState.settings.tahunAjaran).trim() || appState.settings.tahunAjaran;
+      const tahunAjaran = /\d{4}/.test(rawTaCell)
+        ? normalizeTahunAjaran(rawTaCell)
+        : activePeriodInfo.tahunAjaran || normalizeTahunAjaran(appState.settings.tahunAjaran);
 
       // Locate header row containing "No", "Nama", and "Jumlah"
       let headerRowIdx = 5;
@@ -3374,7 +3593,12 @@
       setupPwa();
       const loadedLocal = loadStateFromLocal();
       if (!loadedLocal) {
-        appState.leggerData = JSON.parse(JSON.stringify(DUMMY_LEGGER_DATA));
+        const defaultPeriodKey = makePeriodKey(appState.settings.tahunAjaran, appState.settings.semester);
+        appState.archives = {
+          [defaultPeriodKey]: JSON.parse(JSON.stringify(DUMMY_LEGGER_DATA))
+        };
+        appState.selectedPeriod = defaultPeriodKey;
+        syncActivePeriodAlias();
       }
       applyRankingRuleAllClasses();
       refreshAllUI();
@@ -3403,6 +3627,7 @@
     window.openLoginModal = openLoginModal;
     window.togglePasswordVisibility = togglePasswordVisibility;
     window.handleLogout = handleLogout;
+    window.selectPeriod = selectPeriod;
     window.selectKelas = selectKelas;
     window.renderLeggerTable = renderLeggerTable;
     window.onTieRuleChange = onTieRuleChange;
